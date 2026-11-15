@@ -656,3 +656,4 @@
 - 2026-11-15 21:39 - loop: geen taak meer
 - 2026-11-15 21:57 T-039 analist: VRAAG: Mag een beheerder bij T-039 ook de namen (incl. Engels) van tags en kookgerief aanpassen, terwijl R-022 dat beheer buiten scope zet en het geparkeerd staat?
 - 2026-11-15 21:57 T-039 stop: VRAAG: Mag een beheerder bij T-039 ook de namen (incl. Engels) van tags en kookgerief aanpassen, terwijl R-022 dat beheer buiten scope zet en het geparkeerd staat?
+- 2026-11-15 21:57 - loop: geen taak meer
