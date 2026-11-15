@@ -670,3 +670,4 @@
 - 2026-11-16 00:05 T-039 savepoint: gecommit
 - 2026-11-16 00:08 T-040 analist: VRAAG: Moet de import "cup" omzetten naar de databankeenheid kop (die sinds T-039 de Engelse naam "cup" heeft), terwijl R-037 "cup" als vrije tekst wil houden?
 - 2026-11-16 00:08 T-040 stop: VRAAG: Moet de import "cup" omzetten naar de databankeenheid kop (die sinds T-039 de Engelse naam "cup" heeft), terwijl R-037 "cup" als vrije tekst wil houden?
+- 2026-11-16 00:08 - loop: geen taak meer
