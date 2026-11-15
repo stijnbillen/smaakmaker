@@ -620,3 +620,5 @@
 - 2026-11-15 15:22 T-036 ontwikkelaar: BLOKKADE: test `language.spec.ts:492-497` verwacht 'Jan' (reviewer, alleen in het verborgen Reviews-paneel) op de standaardtab Ingredi├½nten; verplaats die check naar de `?tab=reviews`-stap. De `recipe-trait-tags`-crash (worker exit 3221226505) was een eenmalige workercrash en slaagt nu.
 - 2026-11-15 15:22 T-036 tester: KLAAR
 - 2026-11-15 15:22 T-036 stop: build of tests falen na 3 pogingen
+- 2026-11-15 15:23 T-037 analist: VRAAG: Blijven het label "Variant", "4 van 5" bij zoeken en het kookgerief op de tegel staan, of toont die alleen foto, titel en de vier gekozen extra's?
+- 2026-11-15 15:23 T-037 stop: VRAAG: Blijven het label "Variant", "4 van 5" bij zoeken en het kookgerief op de tegel staan, of toont die alleen foto, titel en de vier gekozen extra's?
