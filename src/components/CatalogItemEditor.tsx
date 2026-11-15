@@ -30,6 +30,7 @@ export function CatalogItemEditor({ kind, row, onSaved, onMerge, onDelete }: Cat
   const ids = useId();
   const [nameNl, setNameNl] = useState(row.nameNl ?? '');
   const [nameFr, setNameFr] = useState(row.nameFr ?? '');
+  const [nameEn, setNameEn] = useState(row.nameEn ?? '');
   const [synonyms, setSynonyms] = useState(row.synonyms);
   const [measure, setMeasure] = useState<UnitMeasure>(row.measure ?? 'none');
   const [factorText, setFactorText] = useState(row.factor === null ? '' : String(row.factor));
@@ -58,6 +59,7 @@ export function CatalogItemEditor({ kind, row, onSaved, onMerge, onDelete }: Cat
     const input = {
       nameNl: nameNl.trim() || null,
       nameFr: nameFr.trim() || null,
+      nameEn: nameEn.trim() || null,
       synonyms,
       ...(kind === 'unit' ? { measure, factor } : {}),
     };
@@ -74,6 +76,7 @@ export function CatalogItemEditor({ kind, row, onSaved, onMerge, onDelete }: Cat
       row.id,
       input.nameNl,
       input.nameFr,
+      input.nameEn,
       synonyms,
       kind === 'unit' ? { measure, factor } : undefined,
     );
@@ -103,6 +106,8 @@ export function CatalogItemEditor({ kind, row, onSaved, onMerge, onDelete }: Cat
       <input id={`${ids}-nl`} type="text" value={nameNl} onChange={(e) => setNameNl(e.target.value)} />
       <label htmlFor={`${ids}-fr`}>{t('catalogAdmin.nameFr')}</label>
       <input id={`${ids}-fr`} type="text" value={nameFr} onChange={(e) => setNameFr(e.target.value)} />
+      <label htmlFor={`${ids}-en`}>{t('catalogAdmin.nameEn')}</label>
+      <input id={`${ids}-en`} type="text" value={nameEn} onChange={(e) => setNameEn(e.target.value)} />
 
       <p className="catalog-editor-label">{t('catalogAdmin.synonyms')}</p>
       {synonyms.length > 0 && (

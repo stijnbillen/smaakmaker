@@ -42,10 +42,10 @@ export function EquipmentFilter({ value, onChange }: EquipmentFilterProps) {
   if (items.length === 0) return null;
   // A name from the URL that the list does not know still gets a button, so the filter can be switched off.
   const shown = [...items];
-  for (const name of value) if (!findItem(shown, name)) shown.push({ name, nameFr: null });
+  for (const name of value) if (!findItem(shown, name)) shown.push({ name, nameFr: null, nameEn: null });
   // Remove by the item a (possibly French) URL name belongs to.
   const toggle = (name: string) => {
-    const item = shown.find((i) => i.name === name) ?? { name, nameFr: null };
+    const item = shown.find((i) => i.name === name) ?? { name, nameFr: null, nameEn: null };
     const same = value.find((n) => findItem([item], n));
     onChange(toggleEquipment(value, same ?? name));
   };

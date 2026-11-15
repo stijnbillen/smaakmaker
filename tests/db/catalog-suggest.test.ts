@@ -7,7 +7,6 @@ import {
   type TestUser,
 } from '../helpers/supabase-admin';
 import { sql } from '../helpers/pg';
-import { RETIRED_LANG } from '../helpers/retired-lang';
 
 // T-020 / R-019 against the local Supabase: closeness of a typed term to catalogue items.
 // Test items use invented keys ("qzvk..."), so the starting list never interferes; every test removes its items.
@@ -123,10 +122,10 @@ describe('catalogue suggestions (R-019)', () => {
       expect(b[0]).toMatchObject({ name_nl: 'broccoli', match_kind: 'exact' });
     });
 
-    it('a result row has name_fr and no English key (R-026 crit. 3)', async () => {
+    it('a result row has name_fr and name_en (R-040 crit. 5: three languages)', async () => {
       const rows = await suggest('tomate');
       expect(rows[0]).toHaveProperty('name_fr', 'tomate');
-      expect(Object.keys(rows[0]).filter((k) => k.endsWith('_en'))).toEqual([]);
+      expect(rows[0]).toHaveProperty('name_en');
     });
 
     it('`matched` is the name or synonym as stored ("brocolli" for the term "Brocolli")', async () => {
@@ -442,8 +441,8 @@ describe('catalogue suggestions (R-019)', () => {
       }
     });
 
-    it('a language other than nl or fr (also the retired code) is refused with 22023', async () => {
-      for (const lang of [RETIRED_LANG, 'de']) {
+    it('a language other than nl, fr or en is refused with 22023 (R-040 crit. 4)', async () => {
+      for (const lang of ['de', 'es']) {
         const res = await a.client.rpc('suggest_ingredients', { p_term: 'zout', p_autocomplete: false, p_lang: lang });
         expect(res.error?.code, lang).toBe(INVALID_PARAMETER);
       }

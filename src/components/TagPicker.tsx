@@ -52,7 +52,7 @@ export function TagPicker({ kind, label, hint, selected, onChange, tooMany, erro
 
   // Catalogue first, then names added or selected that it does not know (yet; one name, in both languages).
   const shown = [...catalog];
-  for (const name of [...selected, ...added]) if (!findItem(shown, name)) shown.push({ name, nameFr: null });
+  for (const name of [...selected, ...added]) if (!findItem(shown, name)) shown.push({ name, nameFr: null, nameEn: null });
 
   function add() {
     if (!validateTagName(text).ok) {

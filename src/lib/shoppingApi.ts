@@ -20,6 +20,7 @@ interface CatalogRow {
   id: string;
   name_nl: string | null;
   name_fr: string | null;
+  name_en: string | null;
   measure?: UnitMeasure;
   factor?: number | string | null;
 }
@@ -66,11 +67,11 @@ export async function fetchShoppingSource(): Promise<CallResult & Partial<Shoppi
     for (let i = 0; i < ids.length; i += ID_CHUNK) {
       const res = await supabase
         .from(table)
-        .select(table === 'units' ? 'id,name_nl,name_fr,measure,factor' : 'id,name_nl,name_fr')
+        .select(table === 'units' ? 'id,name_nl,name_fr,name_en,measure,factor' : 'id,name_nl,name_fr,name_en')
         .in('id', ids.slice(i, i + ID_CHUNK));
       if (res.error) return { error: res.error, status: res.status };
       for (const r of (res.data ?? []) as unknown as CatalogRow[]) {
-        catalog.set(r.id, { id: r.id, nameNl: r.name_nl, nameFr: r.name_fr });
+        catalog.set(r.id, { id: r.id, nameNl: r.name_nl, nameFr: r.name_fr, nameEn: r.name_en });
         if (table === 'units' && r.measure) {
           units.set(r.id, { measure: r.measure, factor: r.factor === null || r.factor === undefined ? null : Number(r.factor) });
         }

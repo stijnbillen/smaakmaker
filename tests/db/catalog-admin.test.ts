@@ -92,7 +92,7 @@ describe('catalogue administration (R-022)', () => {
   };
 
   const update = (kind: Kind, id: string, nl: string | null, fr: string | null, syn: string[], c = boss.client) =>
-    c.rpc('admin_update_catalog', { p_kind: kind, p_id: id, p_name_nl: nl, p_name_fr: fr, p_synonyms: syn });
+    c.rpc('admin_update_catalog', { p_kind: kind, p_id: id, p_name_nl: nl, p_name_fr: fr, p_name_en: null, p_synonyms: syn });
   const merge = (kind: Kind, from: string, into: string, c = boss.client) =>
     c.rpc('admin_merge_catalog', { p_kind: kind, p_from: from, p_into: into });
   const remove = (kind: Kind, id: string, c = boss.client) => c.rpc('admin_delete_catalog', { p_kind: kind, p_id: id });

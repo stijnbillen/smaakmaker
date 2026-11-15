@@ -20,8 +20,8 @@ import frJson from '../../src/i18n/fr.json';
 // T-021 / R-020 (replaces the R-018 key comparison of T-019: the link now hangs on "field not touched").
 const ING = '11111111-1111-4111-8111-111111111111';
 const UNIT = '22222222-2222-4222-8222-222222222222';
-const potato = { id: ING, nameNl: 'aardappel', nameFr: 'pomme de terre' };
-const gram = { id: UNIT, nameNl: 'gram', nameFr: 'gramme' };
+const potato = { id: ING, nameNl: 'aardappel', nameFr: 'pomme de terre', nameEn: null };
+const gram = { id: UNIT, nameNl: 'gram', nameFr: 'gramme', nameEn: null };
 
 afterEach(resetLanguage);
 
@@ -80,8 +80,8 @@ describe('draft lines and toRow (crit. 2, 5, 7, 9)', () => {
   it('shows the current item name in the form when the catalogue is loaded (crit. 9: reference, not copy)', () => {
     useLanguage('nl');
     const catalog = new Map<string, CatalogItem>([
-      [ING, { id: ING, nameNl: 'broccoli', nameFr: 'brocoli' }],
-      [UNIT, { id: UNIT, nameNl: 'gram', nameFr: 'gramme' }],
+      [ING, { id: ING, nameNl: 'broccoli', nameFr: 'brocoli', nameEn: null }],
+      [UNIT, { id: UNIT, nameNl: 'gram', nameFr: 'gramme', nameEn: null }],
     ]);
     const d = draftFromRecord(record, undefined, catalog);
     expect(d.ingredients[0].name).toBe('broccoli');

@@ -52,7 +52,7 @@ describe('tagKey (R-010 crit. 3: case and accent insensitive)', () => {
 
 describe('addTag (R-010 crit. 3: no duplicate tag)', () => {
   // T-023: the catalogue is a list of NamedItem ({ name, nameFr }).
-  const catalog = ['dessert', 'soep', 'tapas'].map((name) => ({ name, nameFr: null }));
+  const catalog = ['dessert', 'soep', 'tapas'].map((name) => ({ name, nameFr: null, nameEn: null }));
 
   it('"DESSERT" selects the existing "dessert" with the spelling of the catalogue', () => {
     expect(addTag([], catalog, 'DESSERT')).toEqual(['dessert']);
@@ -67,7 +67,7 @@ describe('addTag (R-010 crit. 3: no duplicate tag)', () => {
   });
 
   it('matches accent-insensitively against the catalogue', () => {
-    expect(addTag([], [{ name: 'crème', nameFr: null }], 'CREME')).toEqual(['crème']);
+    expect(addTag([], [{ name: 'crème', nameFr: null, nameEn: null }], 'CREME')).toEqual(['crème']);
   });
 });
 

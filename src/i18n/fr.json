@@ -320,6 +320,7 @@
   "catalogAdmin.usesOne": "1 recette",
   "catalogAdmin.nameNl": "Nom néerlandais",
   "catalogAdmin.nameFr": "Nom français",
+  "catalogAdmin.nameEn": "Nom anglais",
   "catalogAdmin.synonyms": "Synonymes",
   "catalogAdmin.newSynonym": "Nouveau synonyme",
   "catalogAdmin.addSynonym": "Ajouter",

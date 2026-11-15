@@ -18,7 +18,7 @@ export type Resolution =
   | { action: 'didYouMean'; options: CatalogItem[] }
   | { action: 'askNew' };
 
-const itemOf = (row: Suggestion): CatalogItem => ({ id: row.id, nameNl: row.nameNl, nameFr: row.nameFr });
+const itemOf = (row: Suggestion): CatalogItem => ({ id: row.id, nameNl: row.nameNl, nameFr: row.nameFr, nameEn: row.nameEn });
 
 /**
  * What to do when the user leaves a field whose text changed. `rows` come from the `didYouMean` mode of

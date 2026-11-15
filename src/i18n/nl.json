@@ -320,6 +320,7 @@
   "catalogAdmin.usesOne": "1 recept",
   "catalogAdmin.nameNl": "Nederlandse naam",
   "catalogAdmin.nameFr": "Franse naam",
+  "catalogAdmin.nameEn": "Engelse naam",
   "catalogAdmin.synonyms": "Synoniemen",
   "catalogAdmin.newSynonym": "Nieuw synoniem",
   "catalogAdmin.addSynonym": "Toevoegen",

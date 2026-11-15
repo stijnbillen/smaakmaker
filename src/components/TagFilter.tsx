@@ -44,7 +44,7 @@ export function TagFilter({ kind, label, value, onToggle }: TagFilterProps) {
   if (items.length === 0 && value.length === 0) return null;
   // A name from the URL that the catalogue does not know still gets a button, so the filter can be switched off.
   const shown = [...items];
-  for (const name of value) if (!findItem(shown, name)) shown.push({ name, nameFr: null });
+  for (const name of value) if (!findItem(shown, name)) shown.push({ name, nameFr: null, nameEn: null });
   return (
     <fieldset className="form-group equipment-filter">
       <legend>{label}</legend>

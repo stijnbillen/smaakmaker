@@ -18,23 +18,23 @@ export interface IngredientRef {
   key: string;
 }
 
-/** A catalogue item as the screens use it: the id and both names (either may be missing). */
+/** A catalogue item as the screens use it: the id and the three names (each may be missing). */
 export interface CatalogItem {
   id: string;
   nameNl: string | null;
   nameFr: string | null;
+  nameEn: string | null;
 }
 
-/** The languages the database has names for. English follows in R-040; until then it uses the Dutch names. */
-export type CatalogLang = 'nl' | 'fr';
+/** The name in the reader's language, then the fallbacks: en -> nl -> fr, nl -> fr -> en, fr -> nl -> en. */
+export function pickName(nl: string | null, fr: string | null, en: string | null, lang: Language): string {
+  const order = lang === 'en' ? [en, nl, fr] : lang === 'fr' ? [fr, nl, en] : [nl, fr, en];
+  return order.find((n) => !!n) || '';
+}
 
-/** Database language for an interface language (also for the p_lang of RPCs): English maps to Dutch for now. */
-export const catalogLang = (lang: Language): CatalogLang => (lang === 'fr' ? 'fr' : 'nl');
-
-/** The name in the interface language; when that one is missing, the other name. */
+/** The name in the interface language; when that one is missing, the next one (see pickName). */
 export function displayName(item: CatalogItem, lang: Language): string {
-  const [first, second] = catalogLang(lang) === 'nl' ? [item.nameNl, item.nameFr] : [item.nameFr, item.nameNl];
-  return first || second || '';
+  return pickName(item.nameNl, item.nameFr, item.nameEn, lang);
 }
 
 /** A suggestion row, as much as the label needs (structurally the same as `Suggestion` of suggest.ts). */

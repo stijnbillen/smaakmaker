@@ -7,7 +7,7 @@ import { mapCatalogError, validateCatalogItem } from '../../src/lib/catalogAdmin
 //     | 'synonymTooLong' | 'tooManySynonyms' | 'duplicateKey'
 //   mapCatalogError({ code?, details?, message? }): { kind: 'exists'; itemId: string } | { kind: 'inUse'; count: number }
 //     | { kind: 'invalid' } | { kind: 'forbidden' } | { kind: 'unknown' }
-const item = (nameNl: string | null, nameFr: string | null, synonyms: string[] = []) => ({ nameNl, nameFr, synonyms });
+const item = (nameNl: string | null, nameFr: string | null, synonyms: string[] = []) => ({ nameNl, nameFr, nameEn: null, synonyms });
 
 describe('validateCatalogItem (R-022 crit. 3, R-018 crit. 1)', () => {
   it('accepts one name or two', () => {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
-import { catalogLang, displayName, type CatalogItem } from '../lib/catalog';
+import { displayName, type CatalogItem } from '../lib/catalog';
 import { MAX_OPTIONS, optionLabel, optionNames, resolveOnLeave, shouldFetch, type PendingQuestion } from '../lib/ingredientPicker';
 import { addCatalogItem, fetchCatalogItems, fetchSuggestions } from '../lib/recipes';
 import { createSuggestionLoader, type SuggestKind, type Suggestion } from '../lib/suggest';
@@ -285,8 +285,13 @@ export function CatalogField({
       return;
     }
     resolve(`${reportKey}-add`);
-    let item: CatalogItem =
-      catalogLang(langRef.current) === 'nl' ? { id: res.id, nameNl: text, nameFr: null } : { id: res.id, nameNl: null, nameFr: text };
+    const own = langRef.current;
+    let item: CatalogItem = {
+      id: res.id,
+      nameNl: own === 'nl' ? text : null,
+      nameFr: own === 'fr' ? text : null,
+      nameEn: own === 'en' ? text : null,
+    };
     // Someone else added it first: show the names it really has.
     if (!res.created) {
       const found = await fetchCatalogItems(kind === 'ingredient' ? [res.id] : [], kind === 'unit' ? [res.id] : []);
@@ -364,7 +369,7 @@ export function CatalogField({
                 className="suggestion-option"
                 onPointerDown={keepFocus}
                 onMouseDown={keepFocus}
-                onClick={() => link({ id: row.id, nameNl: row.nameNl, nameFr: row.nameFr })}
+                onClick={() => link({ id: row.id, nameNl: row.nameNl, nameFr: row.nameFr, nameEn: row.nameEn })}
               >
                 {optionLabel(row, lang, value)}
               </li>

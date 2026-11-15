@@ -10,7 +10,7 @@ import {
 import { draftFromRecord, emptyDraft, isDirty, pruneDraft, toRow, validateRecipe } from '../../src/lib/recipe';
 
 // T-023: the catalogue is a list of NamedItem ({ name, nameFr }), not plain strings.
-const item = (name: string, nameFr: string | null = null) => ({ name, nameFr });
+const item = (name: string, nameFr: string | null = null) => ({ name, nameFr, nameEn: null });
 
 // T-009 / R-008. The brief fixes names and boundaries, not the exact result shape of validateEquipmentName,
 // so "invalid" is read tolerantly: a string, `{ ok: false }`, `{ valid: false }`, `{ error }` or `false`.

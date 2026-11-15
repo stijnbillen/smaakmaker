@@ -657,3 +657,13 @@
 - 2026-11-15 21:57 T-039 analist: VRAAG: Mag een beheerder bij T-039 ook de namen (incl. Engels) van tags en kookgerief aanpassen, terwijl R-022 dat beheer buiten scope zet en het geparkeerd staat?
 - 2026-11-15 21:57 T-039 stop: VRAAG: Mag een beheerder bij T-039 ook de namen (incl. Engels) van tags en kookgerief aanpassen, terwijl R-022 dat beheer buiten scope zet en het geparkeerd staat?
 - 2026-11-15 21:57 - loop: geen taak meer
+- 2026-11-15 22:45 T-039 analist: KLAAR
+- 2026-11-15 22:50 T-039 tester: KLAAR
+- 2026-11-15 22:59 T-039 ontwikkelaar: BLOKKADE: test ÔÇö catalog-suggest.test.ts:128 en i18n.test.ts:196 zijn verouderd t.o.v. R-040, en catalog-names-en.spec.ts:112 verwacht "tbsp" terwijl de boodschappenlijst el omrekent naar "ml"
+- 2026-11-15 22:59 T-039 tester: VRAAG: Mag ik `npx vitest run tests/unit/i18n.test.ts tests/db/catalog-suggest.test.ts` en `npx playwright test tests/e2e/catalog-names-en.spec.ts --list` draaien om de drie wijzigingen te controleren?
+- 2026-11-15 23:24 T-039 ontwikkelaar: KLAAR
+- 2026-11-15 23:26 T-039 build: worker-crash (geen testfout), opnieuw
+- 2026-11-15 23:43 T-039 build: geslaagd
+- 2026-11-15 23:47 T-039 reviewer: GOEDGEKEURD
+- 2026-11-15 23:48 T-039 build: worker-crash (geen testfout), opnieuw
+- 2026-11-16 00:05 T-039 build: geslaagd

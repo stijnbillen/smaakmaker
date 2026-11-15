@@ -26,7 +26,7 @@ describe('itemKey (R-018 key)', () => {
 
 // T-021 / R-020 crit. 9: the shown name follows the interface language, with the other name as fallback.
 describe('displayName (R-020 crit. 9)', () => {
-  const both = { id: '1', nameNl: 'aardappel', nameFr: 'pomme de terre' };
+  const both = { id: '1', nameNl: 'aardappel', nameFr: 'pomme de terre', nameEn: null };
 
   it('gives the name of the interface language', () => {
     expect(displayName(both, 'nl')).toBe('aardappel');

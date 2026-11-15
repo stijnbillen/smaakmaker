@@ -1,5 +1,5 @@
 import type { Language } from '../i18n/language';
-import { catalogLang, type CatalogItem } from './catalog';
+import { type CatalogItem } from './catalog';
 import { isConnectionError } from './connection';
 import type { TermInfo } from './ingredientSearch';
 import { copyPhoto, removePhotos, uploadPhoto } from './photos';
@@ -105,6 +105,7 @@ interface CatalogRow {
   id: string;
   name_nl: string | null;
   name_fr: string | null;
+  name_en: string | null;
 }
 
 /** Items by id for the ingredient lines of a recipe (R-020). Empty lists make no call. */
@@ -116,12 +117,12 @@ export async function fetchCatalogItems(
   let failure: CallResult = { error: null, status: 200 };
   for (const [table, ids] of [['ingredients', ingredientIds], ['units', unitIds]] as const) {
     if (ids.length === 0) continue;
-    const { data, error, status } = await supabase.from(table).select('id,name_nl,name_fr').in('id', [...ids]);
+    const { data, error, status } = await supabase.from(table).select('id,name_nl,name_fr,name_en').in('id', [...ids]);
     if (error) {
       failure = { error, status };
       continue;
     }
-    for (const r of (data ?? []) as CatalogRow[]) items.set(r.id, { id: r.id, nameNl: r.name_nl, nameFr: r.name_fr });
+    for (const r of (data ?? []) as CatalogRow[]) items.set(r.id, { id: r.id, nameNl: r.name_nl, nameFr: r.name_fr, nameEn: r.name_en });
   }
   return { items, ...failure };
 }
@@ -145,7 +146,7 @@ export async function addCatalogItem(
   /** Units only: kind and factor (R-033). Without it the unit is made with kind `none`. */
   measure?: { measure: UnitMeasure; factor: number | null },
 ): Promise<CallResult & { id: string | null; created: boolean }> {
-  const lang = catalogLang(language);
+  const lang = language;
   const { data, error, status } =
     kind === 'unit' && measure
       ? await supabase.rpc('add_unit', { p_name: name, p_lang: lang, p_measure: measure.measure, p_factor: measure.factor })
@@ -165,28 +166,29 @@ export async function fetchFamily(familyId: string): Promise<CallResult & { memb
   return { members: error ? [] : ((data ?? []) as unknown as FamilyMember[]), error, status };
 }
 
-const toItems = (rows: Array<{ name: string; name_fr: string | null }> | null): NamedItem[] =>
-  (rows ?? []).map((row) => ({ name: row.name, nameFr: row.name_fr }));
+type NamedRow = { name: string; name_fr: string | null; name_en: string | null };
+const toItems = (rows: NamedRow[] | null): NamedItem[] =>
+  (rows ?? []).map((row) => ({ name: row.name, nameFr: row.name_fr, nameEn: row.name_en }));
 
 /** The start list plus the equipment that is in at least one recipe: the choices in the form and the filter. */
 export async function fetchEquipmentChoices(): Promise<CallResult & { items: NamedItem[] }> {
   const { data, error, status } = await supabase.rpc('equipment_choices');
-  return { items: error ? [] : toItems(data as Array<{ name: string; name_fr: string | null }> | null), error, status };
+  return { items: error ? [] : toItems(data as NamedRow[] | null), error, status };
 }
 
 /** Every equipment item with both names: to show the names stored in a recipe in the reader's language. */
 export async function fetchEquipmentCatalog(): Promise<CallResult & { items: NamedItem[] }> {
-  const { data, error, status } = await supabase.from('equipment').select('name,name_fr').order('name_key');
+  const { data, error, status } = await supabase.from('equipment').select('name,name_fr,name_en').order('name_key');
   return { items: error ? [] : toItems(data), error, status };
 }
 
 /** Every tag (both groups) with both names, for the same purpose. */
 export async function fetchTagCatalog(): Promise<CallResult & { items: Record<TagKind, NamedItem[]> }> {
-  const { data, error, status } = await supabase.from('tags').select('kind,name,name_fr');
+  const { data, error, status } = await supabase.from('tags').select('kind,name,name_fr,name_en');
   const items: Record<TagKind, NamedItem[]> = { dish: [], trait: [] };
   if (!error) {
     for (const row of data ?? []) {
-      if (row.kind === 'dish' || row.kind === 'trait') items[row.kind as TagKind].push({ name: row.name, nameFr: row.name_fr });
+      if (row.kind === 'dish' || row.kind === 'trait') items[row.kind as TagKind].push({ name: row.name, nameFr: row.name_fr, nameEn: row.name_en });
     }
   }
   return { items, error, status };
@@ -196,6 +198,7 @@ interface SuggestRow {
   id: string;
   name_nl: string | null;
   name_fr: string | null;
+  name_en: string | null;
   matched: string;
   match_kind: MatchKind;
   distance: number | null;
@@ -209,7 +212,7 @@ export async function fetchSuggestions(
   mode: SuggestMode,
   language: Language,
 ): Promise<CallResult & { rows: Suggestion[] }> {
-  const lang = catalogLang(language);
+  const lang = language;
   const { data, error, status } = await supabase.rpc(kind === 'ingredient' ? 'suggest_ingredients' : 'suggest_units', {
     p_term: term,
     p_autocomplete: mode === 'autocomplete',
@@ -221,6 +224,7 @@ export async function fetchSuggestions(
         id: r.id,
         nameNl: r.name_nl,
         nameFr: r.name_fr,
+        nameEn: r.name_en,
         matched: r.matched,
         matchKind: r.match_kind,
         distance: r.distance,
@@ -241,7 +245,7 @@ export async function fetchTermInfo(
   terms: string[],
   language: Language,
 ): Promise<CallResult & { info: TermInfo[] }> {
-  const { data, error, status } = await supabase.rpc('search_term_info', { p_terms: terms, p_lang: catalogLang(language) });
+  const { data, error, status } = await supabase.rpc('search_term_info', { p_terms: terms, p_lang: language });
   const info: TermInfo[] = error
     ? []
     : ((data ?? []) as unknown as TermInfoRow[]).map((r) => ({
@@ -254,7 +258,7 @@ export async function fetchTermInfo(
 
 /** All items of a tag group: the choices in the form and the filter (the component sorts them by shown name). */
 export async function fetchTags(kind: TagKind): Promise<CallResult & { items: NamedItem[] }> {
-  const { data, error, status } = await supabase.from('tags').select('name,name_fr').eq('kind', kind).order('name_key');
+  const { data, error, status } = await supabase.from('tags').select('name,name_fr,name_en').eq('kind', kind).order('name_key');
   return { items: error ? [] : toItems(data), error, status };
 }
 

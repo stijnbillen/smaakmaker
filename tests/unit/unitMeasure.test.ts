@@ -50,7 +50,7 @@ describe('googleSearchUrl (R-033 crit. 7)', () => {
 });
 
 describe('validateCatalogItem with a factor (R-033 crit. 9)', () => {
-  const base = { nameNl: 'kop', nameFr: null, synonyms: [] };
+  const base = { nameNl: 'kop', nameFr: null, nameEn: null, synonyms: [] };
   it('refuses a factor outside the range', () => {
     for (const factor of [0, -1, 100000.001, 1.2345]) {
       expect(validateCatalogItem('unit', { ...base, measure: 'volume', factor } as never), String(factor)).toBe('invalidFactor');

@@ -21,7 +21,7 @@ const nl = nlJson as Record<string, string>;
 
 afterEach(() => resetLanguage());
 
-const item = (id: string, nameNl: string, nameFr: string | null = null): CatalogItem => ({ id, nameNl, nameFr });
+const item = (id: string, nameNl: string, nameFr: string | null = null): CatalogItem => ({ id, nameNl, nameFr, nameEn: null });
 const catalog = new Map<string, CatalogItem>(
   [
     item('i-meel', 'meel', 'farine'),

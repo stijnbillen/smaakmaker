@@ -70,7 +70,7 @@ export function CatalogAdminPage() {
   useEffect(() => () => resolve(KEY), [resolve]);
 
   const nameOf = useCallback(
-    (row: AdminCatalogRow) => displayName({ id: row.id, nameNl: row.nameNl, nameFr: row.nameFr }, lang),
+    (row: AdminCatalogRow) => displayName({ id: row.id, nameNl: row.nameNl, nameFr: row.nameFr, nameEn: row.nameEn }, lang),
     [lang],
   );
 
@@ -210,9 +210,14 @@ export function CatalogAdminPage() {
                       }}
                     >
                       <span className="catalog-names">
-                        {row.nameNl && <span>{row.nameNl}</span>}
-                        {row.nameNl && row.nameFr && ' / '}
-                        {row.nameFr && <span>{row.nameFr}</span>}
+                        {[row.nameNl, row.nameFr, row.nameEn]
+                          .filter((n): n is string => !!n)
+                          .map((n, i) => (
+                            <span key={i}>
+                              {i > 0 && ' / '}
+                              <span>{n}</span>
+                            </span>
+                          ))}
                       </span>
                       {row.synonyms.length > 0 && <span className="catalog-meta">{row.synonyms.join(', ')}</span>}
                       <span className="catalog-meta">
@@ -223,7 +228,7 @@ export function CatalogAdminPage() {
                     </button>
                     {open && (
                       <CatalogItemEditor
-                        key={`${row.id}-${row.nameNl}-${row.nameFr}-${row.synonyms.join('|')}`}
+                        key={`${row.id}-${row.nameNl}-${row.nameFr}-${row.nameEn}-${row.synonyms.join('|')}`}
                         kind={kind}
                         row={row}
                         onSaved={() => {

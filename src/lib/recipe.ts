@@ -464,7 +464,7 @@ export function draftFromRecord(
 ): RecipeDraft {
   const lang = getLanguage();
   // A link whose item is not loaded stays, as an item named by the stored text: nothing is lost.
-  const itemFor = (id: string, text: string): CatalogItem => catalog?.get(id) ?? { id, nameNl: text, nameFr: null };
+  const itemFor = (id: string, text: string): CatalogItem => catalog?.get(id) ?? { id, nameNl: text, nameFr: null, nameEn: null };
   // Times as text, so a fresh form is not "changed"; an old row without times starts empty.
   const prep = record.prepMinutes ?? record.prep_minutes ?? null;
   const total = record.totalMinutes ?? record.total_minutes ?? null;

@@ -11,6 +11,7 @@ export interface Suggestion {
   id: string;
   nameNl: string | null;
   nameFr: string | null;
+  nameEn: string | null;
   /** Name or synonym as stored, so the form can show "brocoli → broccoli". */
   matched: string;
   matchKind: MatchKind;

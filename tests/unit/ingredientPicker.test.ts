@@ -9,6 +9,7 @@ import type { Suggestion } from '../../src/lib/suggest';
 const row = (over: Partial<Suggestion> & { id: string }): Suggestion => ({
   nameNl: 'broccoli',
   nameFr: 'brocoli',
+  nameEn: null,
   matched: 'broccoli',
   matchKind: 'similar',
   distance: 1,

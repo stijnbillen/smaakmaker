@@ -193,9 +193,10 @@ describe('nl.json and fr.json stay as before T-038 (R-035 crit. 7)', () => {
       expect(changed).toEqual([]);
     });
 
-    it(`the only new key in ${name}.json is language.en`, () => {
+    // T-039 (R-040 crit. 10) adds catalogAdmin.nameEn on purpose; nothing else may appear.
+    it(`the only new keys in ${name}.json are language.en and catalogAdmin.nameEn`, () => {
       const added = Object.keys(now).filter((k) => !(k in before));
-      expect(added).toEqual(['language.en']);
+      expect(added.sort()).toEqual(['catalogAdmin.nameEn', 'language.en']);
     });
   }
 });

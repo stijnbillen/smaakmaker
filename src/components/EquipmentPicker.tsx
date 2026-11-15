@@ -47,7 +47,7 @@ export function EquipmentPicker({ selected, onChange, tooMany }: EquipmentPicker
 
   // Catalogue first, then names added or selected that it does not know (yet).
   const shown = [...catalog];
-  for (const name of [...selected, ...added]) if (!findItem(shown, name)) shown.push({ name, nameFr: null });
+  for (const name of [...selected, ...added]) if (!findItem(shown, name)) shown.push({ name, nameFr: null, nameEn: null });
 
   function add() {
     if (!validateEquipmentName(text).ok) {

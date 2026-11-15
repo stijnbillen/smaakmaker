@@ -518,3 +518,12 @@ Keuzes die tijdens de bouw vallen en geen kernbeslissing zijn. Kernbeslissingen 
 - `locale()` en paginatitel via een `Record<Language, …>`; Engels is `en-GB`.
 - Migratie `20261115110000_invitations_lang_en.sql` verruimt de `invitations.lang`-check en herdefinieert `send_invitation` (zelfde rechten en daglimiet); oudere migraties ongewijzigd.
 - Mailscript: takken fr / nl / en met één blok, anders drie blokken nl → fr → en; onderwerp `{nl} / {fr} / {en}`.
+
+## T-039 — Engels als derde taal: namen in de databank (R-040)
+- Vervangt de regel van T-038 over `catalogLang`: die functie is weg, `CatalogLang`/`p_lang` is gewoon `Language` (nl, fr, en). Terugval via `pickName` in `catalog.ts` (gedeeld door `displayName` en `shownName`): en → nl → fr, nl → fr → en, fr → nl → en.
+- Migratie `20261115120000_catalog_names_en.sql` voegt `name_en` toe aan de vier tabellen; tags en kookgerief krijgen ook `name_en_key` (unieke index). Oude migraties blijven ongewijzigd; functies met een gewijzigd resultaattype zijn gedropt en opnieuw gemaakt met grants.
+- `name_en` heeft dezelfde lengtegrens als de andere namen van de tabel (80 ingrediënt, 20 eenheid, 30 tag/kookgerief), zodat de eenheidgrens van de recepttekst niet breekt.
+- Sleutelcontrole van tags en kookgerief gaat over drie sleutels; `resolve_tags` en `recipe_equipment_resolve` zoeken ook op de Engelse sleutel en geven de Nederlandse naam terug.
+- Startlijst-update van Engelse namen slaat een naam over waarvan de sleutel al bij een ander item hoort (gebruikersitem), in plaats van de migratie te laten falen; de beheerder voegt dubbelen samen. Een controle op het einde eist ≥ 150 ingrediënten en ≥ 25 eenheden met `name_en`. "rozijnen" heet "sultanas" omdat "raisins" de Franse naam van druiven is.
+- "tbsp"/"tsp" hebben de synoniemen "tablespoon"/"teaspoon" (taalneutraal). Geen beheer van tags en kookgerief (antwoord eigenaar).
+- `admin_update_catalog` krijgt `p_name_en` na `p_name_fr`; het oude signatuur is weg. Lijst in het beheer toont "nl / fr / en".

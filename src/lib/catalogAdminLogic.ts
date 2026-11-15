@@ -8,6 +8,7 @@ export type CatalogKind = 'ingredient' | 'unit';
 export interface CatalogItemInput {
   nameNl: string | null;
   nameFr: string | null;
+  nameEn: string | null;
   synonyms: string[];
   /** Units only (R-033). Absent = not edited. */
   measure?: UnitMeasure | null;
@@ -31,13 +32,13 @@ const length = (s: string) => [...s].length;
 /** Checks an item on the device before it is sent; the database checks it again. null = fine. */
 export function validateCatalogItem(kind: CatalogKind, item: CatalogItemInput): CatalogValidation | null {
   const max = MAX_LENGTH[kind];
-  const names = [item.nameNl, item.nameFr].map((n) => (n ?? '').trim()).filter((n) => n !== '');
+  const names = [item.nameNl, item.nameFr, item.nameEn].map((n) => (n ?? '').trim()).filter((n) => n !== '');
   const synonyms = item.synonyms.map((s) => s.trim()).filter((s) => s !== '');
   if (names.length === 0) return 'noName';
   if (names.some((n) => length(n) > max)) return 'nameTooLong';
   if (synonyms.some((s) => length(s) > max)) return 'synonymTooLong';
   if (synonyms.length > MAX_SYNONYMS) return 'tooManySynonyms';
-  // The two names may be equal (same word in both languages); a synonym may not repeat any other entry.
+  // The names may be equal (same word in several languages); a synonym may not repeat any other entry.
   const seen = new Set(names.map(itemKey));
   for (const s of synonyms) {
     const key = itemKey(s);

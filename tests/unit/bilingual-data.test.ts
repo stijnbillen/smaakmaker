@@ -5,16 +5,16 @@ import { parseTagFilter } from '../../src/lib/tagFilter';
 import { parseEquipmentFilter } from '../../src/lib/equipmentFilter';
 
 // T-023 / R-024: tags and equipment have a Dutch (canonical) and an optional French name.
-const soup = { name: 'soep', nameFr: 'soupe' };
-const side = { name: 'bijgerecht', nameFr: 'accompagnement' };
-const dessert = { name: 'dessert', nameFr: 'dessert' };
-const custom = { name: 'Fondue', nameFr: null };
+const soup = { name: 'soep', nameFr: 'soupe', nameEn: null };
+const side = { name: 'bijgerecht', nameFr: 'accompagnement', nameEn: null };
+const dessert = { name: 'dessert', nameFr: 'dessert', nameEn: null };
+const custom = { name: 'Fondue', nameFr: null, nameEn: null };
 
 describe('shownName (R-024 crit. 2 and 4)', () => {
   it('gives the French name in fr and the Dutch name in nl', () => {
     expect(shownName(soup, 'fr')).toBe('soupe');
     expect(shownName(soup, 'nl')).toBe('soep');
-    expect(shownEquipment({ name: 'oven', nameFr: 'four' }, 'fr')).toBe('four');
+    expect(shownEquipment({ name: 'oven', nameFr: 'four', nameEn: null }, 'fr')).toBe('four');
   });
 
   it('crit. 4: an item with one name shows that name in both languages', () => {
@@ -34,11 +34,11 @@ describe('addTag / addEquipment find an item by either name (R-024 crit. 6)', ()
   });
 
   it('an accented French name matches without accents', () => {
-    expect(addTag([], [{ name: 'vegetarisch', nameFr: 'végétarien' }], 'vegetarien')).toEqual(['vegetarisch']);
+    expect(addTag([], [{ name: 'vegetarisch', nameFr: 'végétarien', nameEn: null }], 'vegetarien')).toEqual(['vegetarisch']);
   });
 
   it('equipment: "micro-ondes" gives "microgolfoven"', () => {
-    expect(addEquipment([], [{ name: 'microgolfoven', nameFr: 'micro-ondes' }], 'Micro-Ondes')).toEqual(['microgolfoven']);
+    expect(addEquipment([], [{ name: 'microgolfoven', nameFr: 'micro-ondes', nameEn: null }], 'Micro-Ondes')).toEqual(['microgolfoven']);
   });
 
   it('an unknown name is added trimmed', () => {
@@ -55,24 +55,24 @@ describe('sorting follows the shown name (R-024 crit. 7)', () => {
   });
 
   it('equipment: "four" before "mijoteuse" in fr (slowcooker sorts after oven in nl)', () => {
-    const oven = { name: 'oven', nameFr: 'four' };
-    const slow = { name: 'slowcooker', nameFr: 'mijoteuse' };
+    const oven = { name: 'oven', nameFr: 'four', nameEn: null };
+    const slow = { name: 'slowcooker', nameFr: 'mijoteuse', nameEn: null };
     expect(sortEquipment([slow, oven], 'fr').map((i) => i.name)).toEqual(['oven', 'slowcooker']);
     expect(sortEquipment([slow, oven], 'nl').map((i) => i.name)).toEqual(['oven', 'slowcooker']);
   });
 
   it('equipment: order flips with the language ("kookplaat" < "oven" in nl, "four" < "plaque de cuisson" in fr)', () => {
-    const hob = { name: 'kookplaat', nameFr: 'plaque de cuisson' };
-    const oven = { name: 'oven', nameFr: 'four' };
+    const hob = { name: 'kookplaat', nameFr: 'plaque de cuisson', nameEn: null };
+    const oven = { name: 'oven', nameFr: 'four', nameEn: null };
     expect(sortEquipment([oven, hob], 'nl').map((i) => i.name)).toEqual(['kookplaat', 'oven']);
     expect(sortEquipment([hob, oven], 'fr').map((i) => i.name)).toEqual(['oven', 'kookplaat']);
   });
 
   it('ignores accents and case like a Belgian reader expects, and does not change the input', () => {
     const input = [
-      { name: 'x1', nameFr: 'été' },
-      { name: 'x2', nameFr: 'Eau' },
-      { name: 'x3', nameFr: 'fête' },
+      { name: 'x1', nameFr: 'été', nameEn: null },
+      { name: 'x2', nameFr: 'Eau', nameEn: null },
+      { name: 'x3', nameFr: 'fête', nameEn: null },
     ];
     const copy = structuredClone(input);
     expect(sortByShownName(input, 'fr').map((i) => i.nameFr)).toEqual(['Eau', 'été', 'fête']);

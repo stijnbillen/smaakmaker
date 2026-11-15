@@ -7,8 +7,6 @@ import {
   type TestUser,
 } from '../helpers/supabase-admin';
 import { sql } from '../helpers/pg';
-import { RETIRED_LANG } from '../helpers/retired-lang';
-import { ENGLISH_INGREDIENT_TERMS, ENGLISH_UNIT_TERMS } from '../helpers/english-terms';
 
 // T-019 / R-018 against the local Supabase: ingredient and unit catalogues.
 const CHECK_VIOLATION = '23514';
@@ -257,23 +255,13 @@ describe('ingredient and unit catalogue (R-018)', () => {
       expect(own).toHaveLength(1);
     });
 
-    // No English left in the starting lists (R-026 crit. 4): neither as a key nor as a name.
-    it.each(ENGLISH_INGREDIENT_TERMS)('has no English ingredient key "%s"', async (key) => {
-      expect(await sql(`select 1 from public.ingredient_keys where key = ${lit(key)}`)).toHaveLength(0);
-    });
-
-    it.each(ENGLISH_UNIT_TERMS)('has no English unit key "%s"', async (key) => {
-      expect(await sql(`select 1 from public.unit_keys where key = ${lit(key)}`)).toHaveLength(0);
-    });
-
-    it('has name_fr and no column ending in _en on ingredients and units (crit. 3)', async () => {
+    // T-039 / R-040 crit. 1 reverses R-026 crit. 3: the English name column exists next to the Dutch and French ones.
+    it('has name_nl, name_fr and name_en on ingredients and units', async () => {
       for (const table of ['ingredients', 'units']) {
         const cols = await sql<{ column_name: string }>(
           `select column_name from information_schema.columns where table_schema = 'public' and table_name = ${lit(table)}`,
         );
-        const names = cols.map((c) => c.column_name);
-        expect(names, table).toContain('name_fr');
-        expect(names.filter((n) => n.endsWith('_en')), table).toEqual([]);
+        expect(cols.map((c) => c.column_name), table).toEqual(expect.arrayContaining(['name_nl', 'name_fr', 'name_en']));
       }
     });
 
@@ -384,8 +372,8 @@ describe('ingredient and unit catalogue (R-018)', () => {
         });
 
         it('refuses another language code with 22023', async () => {
-          // The retired code is refused too (R-026 crit. 3).
-          const res = await a.client.rpc(rpc, { p_name: `xx${suffix()}`, p_lang: RETIRED_LANG });
+          // Only nl, fr and en exist (R-040 crit. 4); any other language code is refused.
+          const res = await a.client.rpc(rpc, { p_name: `xx${suffix()}`, p_lang: 'de' });
           expect(res.error?.code).toBe(INVALID_PARAMETER);
         });
 

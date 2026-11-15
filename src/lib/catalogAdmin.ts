@@ -1,5 +1,5 @@
 import type { Language } from '../i18n/language';
-import { catalogLang, displayName } from './catalog';
+import { displayName } from './catalog';
 import type { CatalogKind } from './catalogAdminLogic';
 import { supabase } from './supabase';
 import type { UnitMeasure } from './unitMeasure';
@@ -8,6 +8,7 @@ export interface AdminCatalogRow {
   id: string;
   nameNl: string | null;
   nameFr: string | null;
+  nameEn: string | null;
   synonyms: string[];
   /** Number of different recipes that use the item. */
   useCount: number;
@@ -28,6 +29,7 @@ interface RawRow {
   id: string;
   name_nl: string | null;
   name_fr: string | null;
+  name_en: string | null;
   synonyms: string[];
   use_count: number;
   matched: string | null;
@@ -36,12 +38,13 @@ interface RawRow {
 }
 
 export async function listCatalog(kind: CatalogKind, term: string, lang: Language): Promise<AdminResult<AdminCatalogRow[]>> {
-  const { data, error, status } = await supabase.rpc('admin_list_catalog', { p_kind: kind, p_term: term, p_lang: catalogLang(lang) });
+  const { data, error, status } = await supabase.rpc('admin_list_catalog', { p_kind: kind, p_term: term, p_lang: lang });
   if (error || !data) return { data: null, error, status };
   const rows = (data as RawRow[]).map((r) => ({
     id: r.id,
     nameNl: r.name_nl,
     nameFr: r.name_fr,
+    nameEn: r.name_en,
     synonyms: r.synonyms,
     useCount: Number(r.use_count),
     matched: r.matched,
@@ -56,6 +59,7 @@ export async function updateCatalogItem(
   id: string,
   nameNl: string | null,
   nameFr: string | null,
+  nameEn: string | null,
   synonyms: string[],
   /** Units only (R-033). Without it the kind and factor stay as they are. */
   measure?: { measure: UnitMeasure; factor: number | null },
@@ -65,6 +69,7 @@ export async function updateCatalogItem(
     p_id: id,
     p_name_nl: nameNl,
     p_name_fr: nameFr,
+    p_name_en: nameEn,
     p_synonyms: synonyms,
     ...(kind === 'unit' && measure ? { p_measure: measure.measure, p_factor: measure.factor } : {}),
   });
@@ -85,9 +90,9 @@ export async function deleteCatalogItem(kind: CatalogKind, id: string): Promise<
 export async function fetchItemName(kind: CatalogKind, id: string, lang: Language): Promise<string> {
   const { data } = await supabase
     .from(kind === 'ingredient' ? 'ingredients' : 'units')
-    .select('name_nl, name_fr')
+    .select('name_nl, name_fr, name_en')
     .eq('id', id)
     .maybeSingle();
   if (!data) return '';
-  return displayName({ id, nameNl: data.name_nl, nameFr: data.name_fr }, lang);
+  return displayName({ id, nameNl: data.name_nl, nameFr: data.name_fr, nameEn: data.name_en }, lang);
 }
