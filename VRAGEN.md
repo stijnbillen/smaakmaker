@@ -60,11 +60,11 @@ Aanbeveling: optie 1. De startlijsten dekken alle tags en kookgerief die vandaag
 Antwoord: Optie 1 (de eigenaar koos de aanbeveling, 2026-11-15): geen beheer van tags en kookgerief. Alleen ingrediënten en eenheden krijgen de Engelse naam in het beheer; tags en kookgerief krijgen hun Engelse naam alleen uit de startlijst, en wat een gebruiker toevoegt blijft één naam voor alle talen. R-040 crit. 2 en 4 gelden voor tags en kookgerief dus niet.
 
 ## T-040 — Wordt "cup" bij het importeren de eenheid "kop"?
-Status: open
+Status: beantwoord
 Vraag: R-037 zegt dat een eenheid uit de databank ook in haar Engelse naam herkend wordt, maar noemt "cup" als voorbeeld van een onbekende eenheid die vrije tekst blijft. In voorbeeld 2 (`import-onion-sauce.txt`) worden "1 cup white wine" en "2 cup chicken stock" dus 1 "cup" en 2 "cup" als vrije tekst. Sinds T-039 (R-040) heeft de bestaande eenheid "kop" (Frans "tasse") in de databank de Engelse naam "cup". Volgens de algemene regel van R-037 wordt "cup" dan de databankeenheid kop, en dat spreekt het voorbeeld tegen. Het verschil is zichtbaar: met de koppeling ziet een Nederlandstalige lezer "1 kop white wine" en een Franstalige "1 tasse white wine", en de eenheid telt mee in de boodschappenlijst en het omzetten (R-032, R-033) als kop. Zonder koppeling staat er in elke taal "1 cup white wine", als losse tekst. Een Amerikaanse cup (± 240 ml) is ook niet precies hetzelfde als een kop. Wat moet de import doen?
 Opties:
 1. "cup" wordt de databankeenheid kop, zoals elke andere Engelse eenheidsnaam. Voorbeeld 2 in R-037 wordt aangepast naar 1 kop en 2 kop. Eén regel voor alle eenheden, zonder uitzondering.
 2. "cup" (en "cups") blijft bij het importeren vrije tekst, zoals R-037 nu zegt. De import slaat daarvoor de Engelse naam "cup" van kop over (een vaste uitzonderingslijst in de import). In het formulier en bij zoeken blijft "cup" wel kop vinden.
 3. De eenheid kop verliest de Engelse naam "cup" (een nieuwe migratie zet `name_en` op leeg of op iets anders). Dan blijft "cup" overal een onbekende eenheid, ook in het formulier, en volgt de import de algemene regel. Een Engelstalige lezer ziet bij kop dan de Nederlandse naam "kop".
 Aanbeveling: optie 1. Eén eenvoudige regel ("een naam uit de databank wordt de databankeenheid") is voorspelbaar en volgt wat T-039 al vastlegde ("kop" heeft de Engelse naam "cup"). Het verschil tussen een Amerikaanse cup en een kop is klein voor keukengebruik, en de gebruiker controleert de ingrediënten toch na het importeren ("Recept bewaard. Controleer de ingrediënten."). Alleen voorbeeld 2 in R-037 verandert.
-Antwoord:
+Antwoord: Optie 1. "cup" wordt de databankeenheid kop; voorbeeld 2 in R-037 aangepast.
