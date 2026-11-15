@@ -653,3 +653,4 @@
 - 2026-11-15 21:37 T-038 build: worker-crash (geen testfout), opnieuw
 - 2026-11-15 21:39 T-038 build: mislukt
 - 2026-11-15 21:39 T-038 stop: build of tests falen na 3 pogingen
+- 2026-11-15 21:39 - loop: geen taak meer
