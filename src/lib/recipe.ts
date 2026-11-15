@@ -110,8 +110,9 @@ export interface RecipeRow {
   title: string;
   ingredients: Ingredient[];
   steps: string[];
-  prep_minutes: number;
-  total_minutes: number;
+  /** Null when not filled in (R-039); 0 is a real value. */
+  prep_minutes: number | null;
+  total_minutes: number | null;
   servings: number;
   source: string | null;
   note: string | null;
@@ -167,12 +168,12 @@ export function formatQuantity(value: number): string {
   return String(Number(value.toFixed(2))).replace('.', ',');
 }
 
-export type MinutesResult = { ok: true; value: number } | { ok: false; reason: 'required' | 'invalid' };
+export type MinutesResult = { ok: true; value: number | null } | { ok: false; reason: 'invalid' };
 
-/** Whole minutes from 0 to 4320. Digits only: no sign, decimals or exponent. "045" is 45. */
+/** Whole minutes from 0 to 4320, or empty (null, R-039). Digits only: no sign, decimals or exponent. "045" is 45. */
 export function parseMinutes(input: string): MinutesResult {
   const text = input.trim();
-  if (text === '') return { ok: false, reason: 'required' };
+  if (text === '') return { ok: true, value: null };
   if (!/^\d+$/.test(text)) return { ok: false, reason: 'invalid' };
   const value = Number(text);
   if (value > MINUTES_MAX) return { ok: false, reason: 'invalid' };
@@ -234,8 +235,8 @@ export interface IngredientErrors {
 
 export interface RecipeErrors {
   title?: 'titleInvalid';
-  prepMinutes?: 'minutesRequired' | 'minutesInvalid';
-  totalMinutes?: 'minutesRequired' | 'minutesInvalid' | 'totalBeforePrep';
+  prepMinutes?: 'minutesInvalid';
+  totalMinutes?: 'minutesInvalid' | 'totalBeforePrep';
   servings?: 'servingsRequired' | 'servingsInvalid';
   source?: 'sourceTooLong';
   note?: 'noteTooLong';
@@ -245,7 +246,7 @@ export interface RecipeErrors {
   photos?: 'photosTooMany';
   /** About the list as a whole: none, or too many. */
   ingredients?: 'ingredientsRequired' | 'ingredientsTooMany';
-  steps?: 'stepsRequired' | 'stepsTooMany';
+  steps?: 'stepsTooMany';
   /** Per row, indexed like the draft; rows without an error are absent. */
   ingredientRows: Record<number, IngredientErrors>;
   stepRows: Record<number, 'stepInvalid'>;
@@ -264,10 +265,12 @@ export function validateRecipe(draft: RecipeDraft): ValidationResult {
 
   const prep = parseMinutes(draft.prepMinutes);
   const total = parseMinutes(draft.totalMinutes);
-  if (!prep.ok) errors.prepMinutes = prep.reason === 'required' ? 'minutesRequired' : 'minutesInvalid';
-  if (!total.ok) errors.totalMinutes = total.reason === 'required' ? 'minutesRequired' : 'minutesInvalid';
-  // Compared only when both are valid, so one mistake gives one message.
-  if (prep.ok && total.ok && total.value < prep.value) errors.totalMinutes = 'totalBeforePrep';
+  if (!prep.ok) errors.prepMinutes = 'minutesInvalid';
+  if (!total.ok) errors.totalMinutes = 'minutesInvalid';
+  // Compared only when both are filled in and valid, so one mistake gives one message.
+  if (prep.ok && total.ok && prep.value !== null && total.value !== null && total.value < prep.value) {
+    errors.totalMinutes = 'totalBeforePrep';
+  }
 
   const servings = parseServings(draft.servings);
   if (!servings.ok) errors.servings = servings.reason === 'required' ? 'servingsRequired' : 'servingsInvalid';
@@ -292,8 +295,8 @@ export function validateRecipe(draft: RecipeDraft): ValidationResult {
     if (Object.keys(row).length > 0) errors.ingredientRows[i] = row;
   });
 
-  if (draft.steps.length === 0) errors.steps = 'stepsRequired';
-  else if (draft.steps.length > MAX_STEPS) errors.steps = 'stepsTooMany';
+  // No steps is fine (R-039).
+  if (draft.steps.length > MAX_STEPS) errors.steps = 'stepsTooMany';
   draft.steps.forEach((step, i) => {
     const stepLength = length(step);
     if (stepLength < 1 || stepLength > STEP_MAX) errors.stepRows[i] = 'stepInvalid';
@@ -380,7 +383,7 @@ export function pruneDraft(draft: RecipeDraft): { draft: RecipeDraft; ingredient
 }
 
 /** Call after validation; an invalid text would give NaN, which the database refuses. */
-const minutesOf = (text: string): number => {
+const minutesOf = (text: string): number | null => {
   const result = parseMinutes(text);
   return result.ok ? result.value : Number.NaN;
 };

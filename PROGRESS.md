@@ -69,7 +69,7 @@ Nieuw project: er zijn geen requirements met status "Bestaand", dus er is geen f
 
 ## Fase 8 — Onvolledige recepten, tabbladen, raster, Engels en importeren
 
-- [!] **T-035** — R-039: Onvolledige recepten (afhankelijk van T-005, T-006, T-030) — reden: eindcontrole faalt
+- [x] **T-035** — R-039: Onvolledige recepten (afhankelijk van T-005, T-006, T-030)
 - [ ] **T-036** — R-034: Tabbladen op het recept (afhankelijk van T-016, T-031, T-035)
 - [ ] **T-037** — R-036: Overzicht als raster (afhankelijk van T-017, T-029, T-035)
 - [ ] **T-038** — R-035: Engels als derde taal, interface (afhankelijk van T-018, T-023, T-036, T-037)

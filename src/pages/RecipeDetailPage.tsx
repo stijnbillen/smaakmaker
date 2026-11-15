@@ -4,6 +4,8 @@ import { AuthorLine } from '../components/AuthorLine';
 import { useAuth } from '../components/AuthProvider';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { FavoriteButton } from '../components/FavoriteButton';
+import { MissingInfo } from '../components/MissingInfo';
+import { RecipePhotoPlaceholder } from '../components/RecipePhotoPlaceholder';
 import { ReviewSection } from '../components/ReviewSection';
 import { ServingsStepper } from '../components/ServingsStepper';
 import { WeekMenuButton } from '../components/WeekMenuButton';
@@ -147,6 +149,8 @@ export function RecipeDetailPage() {
   // Buttons are convenience; the row-level rules in the database decide.
   const mayEdit = canEdit(item, { userId });
   const mayDelete = canDelete(item, { userId, isAdmin });
+  // "Aanvullen" goes only to the author (an admin may delete, not edit).
+  const editTo = mayEdit ? `/recept/${recipe.id}/bewerken` : undefined;
   // Temporary choice, tied to the recipe id: another recipe or a reload starts at its stored servings.
   const link = sourceLink(recipe.source);
   const stored = recipe.servings;
@@ -171,6 +175,12 @@ export function RecipeDetailPage() {
       <div className="week-menu-action">
         <WeekMenuButton recipeId={recipe.id} initial={recipe.inWeekMenu} />
       </div>
+      {recipe.photos.length === 0 && (
+        <div className="photo-missing">
+          <RecipePhotoPlaceholder />
+          <MissingInfo text={t('photos.none')} editTo={editTo} />
+        </div>
+      )}
       {recipe.photos.length > 0 && (
         // The strip scrolls sideways by itself; the page never does. Order is the one the author chose.
         <ul className="photo-strip" data-testid="recipe-photos">
@@ -192,18 +202,29 @@ export function RecipeDetailPage() {
         </ul>
       )}
       <AuthorLine name={recipe.authorName} date={recipe.createdAt} />
-      {recipe.prepMinutes !== null && recipe.totalMinutes !== null && (
-        <dl className="recipe-times-list">
-          <div>
-            <dt>{t('time.prep')}</dt>
-            <dd>{formatDuration(recipe.prepMinutes)}</dd>
-          </div>
-          <div>
-            <dt>{t('time.total')}</dt>
-            <dd>{formatDuration(recipe.totalMinutes)}</dd>
-          </div>
-        </dl>
-      )}
+      {/* Each time on its own: a filled-in one shows (also 0 min), an empty one says so (R-039). */}
+      <dl className="recipe-times-list">
+        <div>
+          <dt>{t('time.prep')}</dt>
+          <dd>
+            {recipe.prepMinutes !== null ? (
+              formatDuration(recipe.prepMinutes)
+            ) : (
+              <MissingInfo text={t('time.prepMissing')} editTo={editTo} />
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>{t('time.total')}</dt>
+          <dd>
+            {recipe.totalMinutes !== null ? (
+              formatDuration(recipe.totalMinutes)
+            ) : (
+              <MissingInfo text={t('time.totalMissing')} editTo={editTo} />
+            )}
+          </dd>
+        </div>
+      </dl>
       {recipe.source && (
         <dl className="recipe-source">
           <dt>{t('recipe.source')}</dt>
@@ -271,16 +292,18 @@ export function RecipeDetailPage() {
           </ul>
         </section>
       )}
-      {recipe.steps.length > 0 && (
-        <section className="recipe-section">
-          <h2>{t('recipe.steps')}</h2>
+      <section className="recipe-section">
+        <h2>{t('recipe.steps')}</h2>
+        {recipe.steps.length > 0 ? (
           <ol className="step-list">
             {(shown?.steps ?? recipe.steps).map((step, i) => (
               <li key={i}>{step}</li>
             ))}
           </ol>
-        </section>
-      )}
+        ) : (
+          <MissingInfo text={t('recipe.stepsMissing')} editTo={editTo} />
+        )}
+      </section>
       {recipe.note && (
         <section className="recipe-section">
           <h2>{t('recipe.note')}</h2>

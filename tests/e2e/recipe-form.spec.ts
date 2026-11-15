@@ -41,7 +41,8 @@ async function saveAndWaitForDetail(page: Page): Promise<string> {
 }
 
 test.describe('crit. 1: required fields', () => {
-  test('tapping "Opslaan" on an empty form shows messages at title, ingredients and steps and sends nothing', async ({ page }) => {
+  // R-039: steps and times are optional; title, servings and one ingredient are not.
+  test('tapping "Opslaan" on an empty form shows messages at title and ingredients (not at steps) and sends nothing', async ({ page }) => {
     const posts: string[] = [];
     page.on('request', (r) => {
       if (isRecipePost(r)) posts.push(r.url());
@@ -51,7 +52,8 @@ test.describe('crit. 1: required fields', () => {
 
     await expect(page.getByText(nl['form.titleInvalid'])).toBeVisible();
     await expect(page.getByText(nl['form.ingredientsRequired'])).toBeVisible();
-    await expect(page.getByText(nl['form.stepsRequired'])).toBeVisible();
+    // R-039: a missing step is no error (the key is gone from nl.json, so there is no text to look for).
+    await expect(stepFields(page).first()).not.toHaveAttribute('aria-invalid', 'true');
 
     // The title field points to its message (aria-invalid + aria-describedby).
     const title = titleField(page);
@@ -64,8 +66,8 @@ test.describe('crit. 1: required fields', () => {
     );
     expect(messageText).toContain(nl['form.titleInvalid']);
 
-    // Ingredients and steps are flagged too.
-    expect(await page.locator('[aria-invalid="true"]').count()).toBeGreaterThanOrEqual(3);
+    // Ingredients are flagged too (title + ingredient at least).
+    expect(await page.locator('[aria-invalid="true"]').count()).toBeGreaterThanOrEqual(2);
 
     expect(posts).toEqual([]);
     await expect(page).toHaveURL(/\/nieuw$/);

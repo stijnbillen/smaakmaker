@@ -41,10 +41,14 @@ describe('recipes content and rights (R-003)', () => {
       ['a title of only spaces', { title: '   ' }],
       ['an empty title', { title: '' }],
       ['no ingredients', { ingredients: [] }],
-      ['no steps', { steps: [] }],
     ])('refuses %s with a check violation', async (_n, overrides) => {
       const res = await insert(overrides);
       expect(res.error?.code).toBe(CHECK_VIOLATION);
+    });
+
+    // R-039: steps are optional now; only title and ingredients stay required.
+    it('accepts no steps (R-039)', async () => {
+      expect((await insert({ steps: [] })).error).toBeNull();
     });
 
     it('accepts titles of 1 and 100 characters', async () => {

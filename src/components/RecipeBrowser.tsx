@@ -303,9 +303,15 @@ export function RecipeBrowser({ favoritesOnly = false, title, loadingText, empty
                           .replace('{count}', reviewCountText(r.rating_count))}
                       </span>
                     )}
-                    {r.prep_minutes !== null && r.total_minutes !== null && (
+                    {(r.prep_minutes !== null || r.total_minutes !== null) && (
+                      // Only the filled-in times; the separator only when both are there (R-039).
                       <span className="recipe-times">
-                        {t('time.prep')} {formatDuration(r.prep_minutes)} · {t('time.total')} {formatDuration(r.total_minutes)}
+                        {[
+                          r.prep_minutes !== null ? `${t('time.prep')} ${formatDuration(r.prep_minutes)}` : null,
+                          r.total_minutes !== null ? `${t('time.total')} ${formatDuration(r.total_minutes)}` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </span>
                     )}
                     {r.equipment && r.equipment.length > 0 && (

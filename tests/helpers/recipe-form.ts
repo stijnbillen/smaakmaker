@@ -84,7 +84,8 @@ export const servingsField = (page: Page): Locator => page.getByRole('textbox', 
 export const sourceField = (page: Page): Locator => page.getByRole('textbox', { name: nl['form.source'], exact: true });
 export const noteField = (page: Page): Locator => page.getByRole('textbox', { name: nl['form.note'], exact: true });
 
-export const titleField = (page: Page): Locator => page.getByRole('textbox', { name: nl['form.titleLabel'], exact: true });
+export const titleField = (page: Page, lang: 'nl' | 'fr' = 'nl'): Locator =>
+  page.getByRole('textbox', { name: (lang === 'fr' ? fr : nl)['form.titleLabel'], exact: true });
 // T-021: the name and unit fields are comboboxes (suggestion list), no longer plain textboxes.
 export const ingredientNameFields = (page: Page): Locator => page.getByRole('combobox', { name: /^Ingr[eéë]di[eéë]nt/ });
 export const quantityFields = (page: Page): Locator => page.getByRole('textbox', { name: /^(Hoeveelheid|Quantité|Quantity)/ });
@@ -183,6 +184,12 @@ export async function expectStepOrder(page: Page, steps: string[]): Promise<void
   await expect(stepFields(page)).toHaveCount(steps.length);
   for (let i = 0; i < steps.length; i++) await expect(stepFields(page).nth(i)).toHaveValue(steps[i]);
 }
+
+// T-035 / R-039: the "Aanvullen" shortcut of the detail page (a link; a button would be fine too) in either language.
+export const completeAction = (scope: Page | Locator, lang: 'nl' | 'fr' = 'nl'): Locator =>
+  scope
+    .getByRole('link', { name: text('recipe.complete', lang), exact: true })
+    .or(scope.getByRole('button', { name: text('recipe.complete', lang), exact: true }));
 
 export const isRecipePost = (r: { method(): string; url(): string }): boolean =>
   r.method() === 'POST' && r.url().includes('/rest/v1/recipes');

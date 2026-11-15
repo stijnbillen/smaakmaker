@@ -134,8 +134,10 @@ describe('nl.json stays as before T-018 (R-023 crit. 8)', () => {
     // T-029 (R-028) changes two sort texts on purpose: "Nieuwste" is dropped (the default sort is now
     // "Aanmaakdatum") and "Beoordeling" becomes "Aantal sterren". Every other key stays as it was.
     const changedByT029 = new Set(['overview.sortNewest', 'overview.sortRating']);
+    // T-035 (R-039) removes two texts on purpose: steps and times are no longer required.
+    const removedByT035 = new Set(['form.stepsRequired', 'form.minutesRequired']);
     const changed = Object.entries(nlBefore as TextMap)
-      .filter(([k, v]) => !replacedByT027(k) && !replacedByT028(k) && !changedByT029.has(k) && now[k] !== v)
+      .filter(([k, v]) => !replacedByT027(k) && !replacedByT028(k) && !changedByT029.has(k) && !removedByT035.has(k) && now[k] !== v)
       .map(([k]) => k);
     expect(changed).toEqual([]);
   });

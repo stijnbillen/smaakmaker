@@ -15,7 +15,6 @@ import {
   type Lang,
   type TimeWhich,
 } from '../helpers/overview';
-import { sql } from '../helpers/pg';
 import {
   fillRecipe,
   isRecipePost,
@@ -71,18 +70,14 @@ async function expectMessageAt(page: Page, field: ReturnType<typeof prepField>, 
   expect(text).toContain(message);
 }
 
-test.describe('crit. 1: both times are required and bounded', () => {
-  test('empty times give a message at each field, aria-invalid, and no POST', async ({ page }) => {
-    const posts = collectPosts(page);
+test.describe('crit. 1: both times are optional (R-039) and bounded', () => {
+  test('empty times give no message at the fields and the recipe is saved', async ({ page }) => {
     await page.goto('/nieuw');
-    await titleField(page).fill(unique('Leeg'));
     await expect(prepField(page)).toHaveAttribute('inputmode', 'numeric');
     await expect(totalField(page)).toHaveAttribute('inputmode', 'numeric');
+    await fillRecipe(page, { title: unique('Leeg'), ...base, prepMinutes: '', totalMinutes: '' });
     await saveButton(page).click();
-    await expectMessageAt(page, prepField(page), nl['form.minutesRequired']);
-    await expectMessageAt(page, totalField(page), nl['form.minutesRequired']);
-    expect(posts).toEqual([]);
-    await expect(page).toHaveURL(/\/nieuw$/);
+    await expect(page).toHaveURL(/\/recept\/[0-9a-f-]{36}$/);
   });
 
   for (const [label, value] of [
@@ -432,15 +427,8 @@ test.describe('R-029 crit. 5: invalid input is refused, empty switches off', () 
 test.describe('R-029 crit. 6: recipes without times fall outside an active filter', () => {
   test('visible without a filter; gone with prep=4320 and with totaal=4320', async ({ page }) => {
     const tag = unique('Zonder tijd');
-    const row = await insertRecipe(user.client, { title: tag });
-    // An old sample row without times: lift the NOT VALID checks in one transaction and add them again.
-    await sql(`begin;
-      alter table public.recipes drop constraint recipes_prep_required, drop constraint recipes_total_required;
-      update public.recipes set prep_minutes = null, total_minutes = null where id = '${row.id}';
-      alter table public.recipes
-        add constraint recipes_prep_required check (prep_minutes is not null) not valid,
-        add constraint recipes_total_required check (total_minutes is not null) not valid;
-      commit;`);
+    // R-039: a recipe without times is a normal row now.
+    await insertRecipe(user.client, { title: tag, prep_minutes: null, total_minutes: null });
     await page.goto('/');
     await expect(item(page, tag)).toBeVisible();
     await page.goto('/?prep=4320');

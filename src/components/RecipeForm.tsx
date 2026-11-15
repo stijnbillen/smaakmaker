@@ -280,7 +280,6 @@ export function RecipeForm({ heading, initial, submit, onSaved, backTo, photoSiz
 
   const titleError = errors?.title;
   const ingredientsError = errors?.ingredients;
-  const stepsError = errors?.steps;
 
   return (
     <main className="page">
@@ -310,13 +309,11 @@ export function RecipeForm({ heading, initial, submit, onSaved, backTo, photoSiz
           {(['prepMinutes', 'totalMinutes'] as const).map((name) => {
             const error = errors?.[name];
             const message =
-              error === 'minutesRequired'
-                ? t('form.minutesRequired')
-                : error === 'minutesInvalid'
-                  ? t('form.minutesInvalid')
-                  : error === 'totalBeforePrep'
-                    ? t('form.totalBeforePrep')
-                    : null;
+              error === 'minutesInvalid'
+                ? t('form.minutesInvalid')
+                : error === 'totalBeforePrep'
+                  ? t('form.totalBeforePrep')
+                  : null;
             return (
               <div className="field" key={name}>
                 <label htmlFor={ids(name)}>{t(name === 'prepMinutes' ? 'form.prepMinutes' : 'form.totalMinutes')}</label>
@@ -484,14 +481,10 @@ export function RecipeForm({ heading, initial, submit, onSaved, backTo, photoSiz
 
         <fieldset className="form-group">
           <legend>{t('form.steps')}</legend>
-          {stepsError && (
-            <FieldError id={ids('steps-error')}>{stepsError === 'stepsRequired' ? t('form.stepsRequired') : null}</FieldError>
-          )}
           <ul className="row-list">
             {draft.steps.map((step, i) => {
               const rowError = errors?.stepRows[i];
               const label = t('form.step').replace('{n}', String(i + 1));
-              const listError = i === 0 && stepsError === 'stepsRequired';
               return (
                 <li key={i} className="row">
                   <div className="field row-step">
@@ -501,8 +494,8 @@ export function RecipeForm({ heading, initial, submit, onSaved, backTo, photoSiz
                       rows={3}
                       value={step}
                       onChange={(e) => setStep(i, e.target.value)}
-                      aria-invalid={invalid(rowError || listError)}
-                      aria-describedby={describedBy(rowError && ids(`step-${i}-error`), listError && ids('steps-error'))}
+                      aria-invalid={invalid(rowError)}
+                      aria-describedby={describedBy(rowError && ids(`step-${i}-error`))}
                     />
                     {rowError && <FieldError id={ids(`step-${i}-error`)}>{t('form.stepInvalid')}</FieldError>}
                   </div>
@@ -520,7 +513,6 @@ export function RecipeForm({ heading, initial, submit, onSaved, backTo, photoSiz
           <button
             type="button"
             className="button-quiet list-add"
-            data-needed={stepsError && draft.steps.length === 0 ? '' : undefined}
             disabled={draft.steps.length >= MAX_STEPS}
             onClick={() => setDraft((d) => ({ ...d, steps: [...d.steps, ''] }))}
           >

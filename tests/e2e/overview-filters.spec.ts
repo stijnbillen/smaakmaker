@@ -15,7 +15,6 @@ import {
   text,
   type Lang,
 } from '../helpers/overview';
-import { sql } from '../helpers/pg';
 import { adminClient, assertSupabaseUp, createTestUser, deleteTestUser, insertRecipe, type TestUser } from '../helpers/supabase-admin';
 
 // T-029 / R-028: filters behind a button, always-visible sort with five fields and a direction button.
@@ -421,15 +420,8 @@ test.describe('crit. 12 and 14: sort by time; recipes without time last', () => 
     const x = await make('X', { prep_minutes: 8, total_minutes: 30 });
     const y = await make('Y', { prep_minutes: 2, total_minutes: 10 });
     const z = await make('Z', { prep_minutes: 6, total_minutes: 60 });
-    const none = await make('N');
-    // An old sample row without times: lift the NOT VALID checks in one transaction and add them again (as recipe-servings does).
-    await sql(`begin;
-      alter table public.recipes drop constraint recipes_prep_required, drop constraint recipes_total_required;
-      update public.recipes set prep_minutes = null, total_minutes = null where id = '${none.id}';
-      alter table public.recipes
-        add constraint recipes_prep_required check (prep_minutes is not null) not valid,
-        add constraint recipes_total_required check (total_minutes is not null) not valid;
-      commit;`);
+    // R-039: a recipe without times is a normal row now.
+    const none = await make('N', { prep_minutes: null, total_minutes: null });
     return { x, y, z, none };
   }
 

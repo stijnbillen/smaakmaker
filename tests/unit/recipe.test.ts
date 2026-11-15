@@ -120,8 +120,10 @@ describe('validateRecipe: lists (R-003 crit. 1 and 2)', () => {
     expect(hasErrorOn(draft({ ingredients: [] }), 'ingredients')).toBe(true);
   });
 
-  it('gives an error on steps when there are none', () => {
-    expect(hasErrorOn(draft({ steps: [] }), 'steps')).toBe(true);
+  // R-039 crit. 1: steps are optional now (was: at least one in R-003).
+  it('gives no error on steps when there are none (R-039)', () => {
+    expect(hasErrorOn(draft({ steps: [] }), 'steps')).toBe(false);
+    expect(isInvalid(draft({ steps: [] }))).toBe(false);
   });
 
   it('ingredient name: 0 and 81 characters are wrong, 1 and 80 are right', () => {
@@ -302,7 +304,12 @@ describe('parseMinutes (R-007 crit. 1)', () => {
     expect(minutes(input)).toEqual({ ok: true, value });
   });
 
-  it.each(['', '   ', '4321', '-1', '1,5', '1.5', 'abc', '1e3', '+5', '99999999999'])('"%s" is an error', (input) => {
+  // R-039 crit. 2: an empty time is "not filled in", not an error.
+  it.each(['', '   '])('"%s" is empty: no error and no value', (input) => {
+    expect(minutes(input)).toEqual({ ok: true, value: null });
+  });
+
+  it.each(['4321', '-1', '1,5', '1.5', 'abc', '1e3', '+5', '99999999999'])('"%s" is an error', (input) => {
     expect(minutes(input).ok).toBe(false);
   });
 });
@@ -311,8 +318,6 @@ describe('validateRecipe: times (R-007 crit. 1 and 2)', () => {
   const t = (prepMinutes: string, totalMinutes: string) => draft({ prepMinutes, totalMinutes });
 
   it.each([
-    ['empty prep', t('', '20'), 'prepMinutes'],
-    ['empty total', t('10', ''), 'totalMinutes'],
     ['prep 4321', t('4321', '4321'), 'prepMinutes'],
     ['total 4321', t('10', '4321'), 'totalMinutes'],
     ['negative prep', t('-1', '20'), 'prepMinutes'],
@@ -337,7 +342,6 @@ describe('validateRecipe: times (R-007 crit. 1 and 2)', () => {
     expect(hasErrorOn(t('abc', '5'), 'prepMinutes')).toBe(true);
     const other = errorLeaves(t('30', ''));
     expect(other.some(([, v]) => v === 'totalBeforePrep')).toBe(false);
-    expect(hasErrorOn(t('30', ''), 'totalMinutes')).toBe(true);
   });
 });
 

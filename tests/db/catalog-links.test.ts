@@ -114,13 +114,14 @@ describe('link_recipes_to_catalog (R-018 crit. 6)', () => {
     await client.connect();
     try {
       await client.query('begin');
-      await client.query('alter table public.recipes drop constraint recipes_prep_required');
+      // R-039 made the times optional, so the broken row now breaks the order check (total before prep).
+      await client.query('alter table public.recipes drop constraint recipes_total_ge_prep');
       const ins = await client.query(
-        `insert into public.recipes (title, author_id, ingredients, steps, total_minutes, servings)
-         values ('Oude proefrij', $1, '[{"name":"Broccoli"}]'::jsonb, '["x"]'::jsonb, 10, 2) returning id`,
+        `insert into public.recipes (title, author_id, ingredients, steps, prep_minutes, total_minutes, servings)
+         values ('Oude proefrij', $1, '[{"name":"Broccoli"}]'::jsonb, '["x"]'::jsonb, 30, 10, 2) returning id`,
         [a.id],
       );
-      await client.query('alter table public.recipes add constraint recipes_prep_required check (prep_minutes is not null) not valid');
+      await client.query('alter table public.recipes add constraint recipes_total_ge_prep check (total_minutes >= prep_minutes) not valid');
       const id = ins.rows[0].id as string;
       const before = await client.query('select to_jsonb(r) as j from public.recipes r where id = $1', [id]);
       await client.query('select public.link_recipes_to_catalog()'); // must not raise

@@ -28,15 +28,12 @@ describe('recipe times (R-007)', () => {
 
   const insert = (overrides: Record<string, unknown>) => a.client.from('recipes').insert(validRecipe(overrides));
 
-  describe('crit. 1: required, whole minutes 0..4320', () => {
-    it('refuses an insert without prep_minutes', async () => {
-      const res = await insert({ prep_minutes: undefined });
-      expect(res.error?.code).toBe(CHECK_VIOLATION);
-    });
-
-    it('refuses an insert without total_minutes', async () => {
-      const res = await insert({ total_minutes: undefined });
-      expect(res.error?.code).toBe(CHECK_VIOLATION);
+  describe('crit. 1: optional (R-039), whole minutes 0..4320', () => {
+    // R-039 crit. 2: the times are optional; a missing time is stored as null.
+    it('accepts an insert without prep_minutes and without total_minutes', async () => {
+      expect((await insert({ prep_minutes: undefined, total_minutes: undefined })).error).toBeNull();
+      expect((await insert({ prep_minutes: undefined })).error).toBeNull();
+      expect((await insert({ total_minutes: undefined })).error).toBeNull();
     });
 
     it.each([
@@ -75,8 +72,6 @@ describe('recipe times (R-007)', () => {
         a.client.from('recipes').update(patch).eq('id', row.id).select('prep_minutes,total_minutes');
       expect((await upd({ total_minutes: 4321 })).error?.code).toBe(CHECK_VIOLATION);
       expect((await upd({ prep_minutes: -1 })).error?.code).toBe(CHECK_VIOLATION);
-      expect((await upd({ prep_minutes: null })).error?.code).toBe(CHECK_VIOLATION);
-      expect((await upd({ total_minutes: null })).error?.code).toBe(CHECK_VIOLATION);
       expect((await upd({ prep_minutes: 'abc' })).error).not.toBeNull();
       expect((await upd({ total_minutes: 1.5 })).error).not.toBeNull();
       const ok = await upd({ prep_minutes: 0, total_minutes: 4320 });
