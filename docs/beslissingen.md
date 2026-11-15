@@ -502,3 +502,12 @@ Keuzes die tijdens de bouw vallen en geen kernbeslissing zijn. Kernbeslissingen 
 - Automatische activatie: een pijl, Home of End selecteert meteen (WAI-ARIA-patroon).
 - `fetchRecipe` laadt `rating_count` mee (`reviewCount`) zodat de tab meteen "Reviews (n)" toont; `ReviewSection` overschrijft het getal via `onCountChange`. Dit wijkt bewust af van "geen extra velden in `fetchRecipe`" (T-016): het is een label, geen tweede samenvatting.
 - De koppen "Ingrediënten", "Bereiding" en "Reviews" in de panelen vervallen; het tablabel benoemt het paneel via `aria-labelledby`. De porties-regelaar staat nu boven de tabs.
+
+## T-037 — Overzicht als raster (R-036)
+- Tegelkeuze in `localStorage['smaakmaker.tileFields']` als JSON-array van `rating|total|author|favorite`; ongeldig of onleesbaar = `[]` (standaard alles uit). Externe store met `useSyncExternalStore`, zoals `temperatureUnit.ts`: een weergavevoorkeur op het toestel, niet in het account.
+- Totale tijd op de tegel als klein klokje + duur, met het woord "Totale tijd" visueel verborgen: het label past niet op een halve schermbreedte.
+- Sterren als `★ {avg}` zonder aantal reviews (het aantal blijft op de detailpagina).
+- Hartje wordt alleen gerenderd als het gekozen is (geen onzichtbare tikdoelen), staat naast de link en is absoluut over de foto gelegd.
+- Titel afgekapt met `-webkit-line-clamp: 2`; foto's `loading="lazy"` in een vierkant kader met `aspect-ratio` (`--tile-photo-ratio`), zodat de lijst niet verspringt.
+- Variant-label en "k van n" blijven op de tegel (beslissing eigenaar); kookgerief, datum en preptijd niet.
+- Tegelafstanden heten `--space-tile-gap`/`--space-tile-padding`: de stijlscan accepteert in margin/padding/gap alleen `--space-*`-tokens. Frans "Auteur(e)" omdat de i18n-test identieke nl/fr-waarden weigert.

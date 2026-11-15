@@ -632,3 +632,13 @@
 - 2026-11-15 19:42 T-036 reviewer: GOEDGEKEURD
 - 2026-11-15 19:43 T-036 build: mislukt
 - 2026-11-15 19:43 T-036 stop: eindcontrole faalt
+- 2026-11-15 20:02 T-037 analist: KLAAR
+- 2026-11-15 20:06 T-037 tester: KLAAR
+- 2026-11-15 20:11 T-037 ontwikkelaar: BLOKKADE: test recipe-tiles.spec.ts:307 zet de minimum-keuze van het zoeken niet op 4, dus "4 van 5" verschijnt niet (standaard is "alle 5")
+- 2026-11-15 20:11 T-037 tester: KLAAR
+- 2026-11-15 20:15 T-037 ontwikkelaar: KLAAR
+- 2026-11-15 20:15 T-037 build: worker-crash (geen testfout), opnieuw
+- 2026-11-15 20:18 T-037 build: mislukt
+- 2026-11-15 20:28 T-037 ontwikkelaar: KLAAR
+- 2026-11-15 20:44 T-037 build: mislukt
+- 2026-11-15 20:44 T-037 stop: build of tests falen na 3 pogingen
