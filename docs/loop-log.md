@@ -609,3 +609,4 @@
 - 2026-11-15 14:35 T-035 reviewer: GOEDGEKEURD
 - 2026-11-15 14:36 T-035 build: mislukt
 - 2026-11-15 14:36 T-035 stop: eindcontrole faalt
+- 2026-11-15 14:36 - loop: geen taak meer
