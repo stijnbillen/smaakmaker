@@ -325,12 +325,15 @@ textarea[aria-invalid='true'] {
   list-style: none;
   margin: var(--space-4) 0 0;
   padding: 0;
+  /* Two square tiles per row (R-036); minmax(0) so a long word never pushes the page sideways. */
   display: grid;
-  gap: var(--space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-tile-gap);
 }
 
 .recipe-list > li {
-  padding: var(--space-3) var(--space-4);
+  min-width: 0;
+  padding: var(--space-tile-padding);
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -356,19 +359,91 @@ textarea[aria-invalid='true'] {
   transform: scale(1.1);
 }
 
-/* In the card the heart floats top right; the link leaves room for it so the title never runs under it. */
+/* On the tile the heart floats over the top right corner of the photo, on a round paper backing so it reads on any picture. */
 .recipe-card {
   position: relative;
 }
 
 .recipe-card .favorite-button {
   position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
+  top: calc(var(--space-tile-padding) + var(--space-1));
+  right: calc(var(--space-tile-padding) + var(--space-1));
+  background: var(--color-bg-surface);
 }
 
 .recipe-card .recipe-link {
-  padding-right: var(--space-heart-clearance);
+  padding: 0;
+}
+
+.recipe-card .recipe-photo {
+  aspect-ratio: var(--tile-photo-ratio);
+}
+
+/* Two lines at most, then an ellipsis; anywhere-wrapping keeps one long word inside the tile. */
+.recipe-card .recipe-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-family: var(--font-heading);
+  line-height: var(--tile-title-line-height);
+}
+
+.tile-extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+  margin-top: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+
+.tile-extras .recipe-rating,
+.tile-extras .recipe-total {
+  margin-top: 0;
+}
+
+.recipe-total {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-body);
+  white-space: nowrap;
+}
+
+.recipe-author {
+  display: block;
+  min-width: 0;
+  margin-top: var(--space-1);
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile-fields {
+  min-width: 0;
+  margin: var(--space-4) 0;
+  padding: 0;
+  border: 0;
+}
+
+.tile-fields legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.tile-fields-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap-min);
 }
 
 .favorite-error {

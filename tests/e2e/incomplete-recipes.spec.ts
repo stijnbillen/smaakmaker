@@ -10,6 +10,7 @@ import {
   totalField,
 } from '../helpers/recipe-form';
 import { seedLanguage, signInViaStorage } from '../helpers/session';
+import { seedTileFields } from '../helpers/tiles';
 import {
   adminClient,
   assertSupabaseUp,
@@ -183,24 +184,26 @@ test.describe('crit. 5: "Aanvullen" only for the author', () => {
 });
 
 test.describe('crit. 7: the overview shows nothing for an empty time', () => {
-  test('only prep: "Preptijd 10 min" without a total part, "0 min" or a dash; none: no .recipe-times', async ({ page }) => {
+  // R-036 (T-037): the tile shows only the total time (extra "Totale tijd", chosen in the Profile), never the prep time.
+  test('only prep: nothing on the tile; only total: "25 min"; none: nothing, no "0 min" or dash', async ({ page }) => {
     const onlyPrep = await bare(unique('Kaart prep'), { prep_minutes: 10 });
     const onlyTotal = await bare(unique('Kaart totaal'), { total_minutes: 25 });
     const none = await bare(unique('Kaart leeg'));
+    await seedTileFields(page, ['total']);
     await open(page, author, '/');
     const card = (title: string) => page.getByRole('listitem').filter({ hasText: title });
 
-    const prepTimes = card(onlyPrep.title).locator('.recipe-times');
-    await expect(prepTimes).toHaveText(`${text('time.prep')} ${text('time.minutes', 'nl', { m: '10' })}`);
-    await expect(prepTimes).not.toContainText(text('time.total'));
-    await expect(prepTimes).not.toContainText(/·|–|-/);
+    await expect(card(onlyPrep.title)).toBeVisible();
+    await expect(card(onlyPrep.title).getByTestId('recipe-total')).toHaveCount(0);
+    await expect(card(onlyPrep.title).locator('.recipe-times')).toHaveCount(0);
+    await expect(card(onlyPrep.title)).not.toContainText(text('time.minutes', 'nl', { m: '10' }));
+    await expect(card(onlyPrep.title)).not.toContainText(/–|—/);
 
-    const totalTimes = card(onlyTotal.title).locator('.recipe-times');
-    await expect(totalTimes).toHaveText(`${text('time.total')} ${text('time.minutes', 'nl', { m: '25' })}`);
-    await expect(totalTimes).not.toContainText(text('time.prep'));
+    await expect(card(onlyTotal.title).getByTestId('recipe-total')).toContainText(text('time.minutes', 'nl', { m: '25' }));
+    await expect(card(onlyTotal.title).locator('.recipe-times')).toHaveCount(0);
 
     await expect(card(none.title)).toBeVisible();
-    await expect(card(none.title).locator('.recipe-times')).toHaveCount(0);
+    await expect(card(none.title).getByTestId('recipe-total')).toHaveCount(0);
     await expect(card(none.title)).not.toContainText(text('time.minutes', 'nl', { m: '0' }));
   });
 });

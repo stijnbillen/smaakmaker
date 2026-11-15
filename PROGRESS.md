@@ -71,7 +71,7 @@ Nieuw project: er zijn geen requirements met status "Bestaand", dus er is geen f
 
 - [x] **T-035** — R-039: Onvolledige recepten (afhankelijk van T-005, T-006, T-030)
 - [x] **T-036** — R-034: Tabbladen op het recept (afhankelijk van T-016, T-031, T-035)
-- [!] **T-037** — R-036: Overzicht als raster (afhankelijk van T-017, T-029, T-035) — reden: build of tests falen na 3 pogingen
+- [x] **T-037** — R-036: Overzicht als raster (afhankelijk van T-017, T-029, T-035)
 - [ ] **T-038** — R-035: Engels als derde taal, interface (afhankelijk van T-018, T-023, T-036, T-037)
 - [ ] **T-039** — R-040: Engels als derde taal, namen in de databank (afhankelijk van T-024, T-025, T-038)
 - [ ] **T-040** — R-037: Recept inladen uit tekst (afhankelijk van T-021, T-035, T-039). De fixtures `tests/fixtures/import-minestrone.txt` en `import-onion-sauce.txt` staan er al; de tester wijzigt ze niet.

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AuthorLine } from './AuthorLine';
 import { useConnection } from './ConnectionProvider';
 import { EquipmentFilter } from './EquipmentFilter';
 import { FavoriteButton } from './FavoriteButton';
@@ -29,7 +28,8 @@ import {
 } from '../lib/ingredientSearch';
 import { activeFilterCount, clearFilters } from '../lib/overviewFilters';
 import { parseSort, sortRecipes, toSearchParams as sortToSearchParams, type RecipeSort } from '../lib/recipeSort';
-import { formatRating, reviewCountText } from '../lib/reviews';
+import { formatRating } from '../lib/reviews';
+import { useTileFields } from '../lib/tileFields';
 import { signedUrls } from '../lib/photos';
 import type { StoredPhoto } from '../lib/recipe';
 import { supabase } from '../lib/supabase';
@@ -99,7 +99,7 @@ interface RecipeBrowserProps {
 export function RecipeBrowser({ favoritesOnly = false, title, loadingText, emptyText, connectionKey: KEY }: RecipeBrowserProps) {
   const language = useLanguage();
   const names = useStoredNames();
-  const storedName = names.shown;
+  const tileFields = useTileFields();
   const { report, resolve } = useConnection();
   const [searchParams, setSearchParams] = useSearchParams();
   const [recipes, setRecipes] = useState<RecipeRow[] | null>(null);
@@ -272,11 +272,14 @@ export function RecipeBrowser({ favoritesOnly = false, title, loadingText, empty
             {sorted?.map((r) => {
               const main = mainPhoto(r.photos);
               const src = main ? photoUrls.get(main) : undefined;
+              const showRating = tileFields.includes('rating') && r.rating_avg !== null && r.rating_count > 0;
+              const showTotal = tileFields.includes('total') && r.total_minutes !== null;
+              const showAuthor = tileFields.includes('author');
               return (
                 <li key={r.id} className="recipe-card">
-                  {/* The heart sits next to the link, not inside it: a button in an anchor is invalid. */}
-                  <FavoriteButton recipeId={r.id} initial={r.is_favorite === true} />
-                  {/* The whole item is the tap target for opening. */}
+                  {/* The heart sits next to the link, not inside it (a button in an anchor is invalid), and only when chosen. */}
+                  {tileFields.includes('favorite') && <FavoriteButton recipeId={r.id} initial={r.is_favorite === true} />}
+                  {/* The whole tile is the tap target for opening. */}
                   <Link to={`/recept/${r.id}`} className="recipe-link">
                     {/* Fixed frame, so the list does not jump when the pictures arrive. alt is empty: the title is right below. */}
                     <span className="recipe-photo">
@@ -290,36 +293,35 @@ export function RecipeBrowser({ favoritesOnly = false, title, loadingText, empty
                         {t('variant.label')}
                       </span>
                     )}
-                    <AuthorLine name={r.authorName} date={r.created_at} />
                     {r.termCount !== undefined && r.termCount > 0 && r.matchCount !== undefined && (
                       <span className="recipe-matches" data-testid="recipe-matches">
                         {t('search.matches').replace('{count}', String(r.matchCount)).replace('{total}', String(r.termCount))}
                       </span>
                     )}
-                    {r.rating_avg !== null && r.rating_count > 0 && (
-                      <span className="recipe-rating" data-testid="recipe-rating">
-                        {t('reviews.summary')
-                          .replace('{avg}', formatRating(Number(r.rating_avg)))
-                          .replace('{count}', reviewCountText(r.rating_count))}
+                    {(showRating || showTotal) && (
+                      <span className="tile-extras">
+                        {showRating && (
+                          <span className="recipe-rating" data-testid="recipe-rating">
+                            {t('tiles.ratingValue').replace('{avg}', formatRating(Number(r.rating_avg)))}
+                          </span>
+                        )}
+                        {showTotal && (
+                          // A clock and the duration only: the word does not fit next to the stars on half a screen.
+                          <span className="recipe-total" data-testid="recipe-total">
+                            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+                              <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
+                              <path d="M12 7v5l3 2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                            </svg>
+                            <span className="visually-hidden">{t('time.total')} </span>
+                            {formatDuration(r.total_minutes as number)}
+                          </span>
+                        )}
                       </span>
                     )}
-                    {(r.prep_minutes !== null || r.total_minutes !== null) && (
-                      // Only the filled-in times; the separator only when both are there (R-039).
-                      <span className="recipe-times">
-                        {[
-                          r.prep_minutes !== null ? `${t('time.prep')} ${formatDuration(r.prep_minutes)}` : null,
-                          r.total_minutes !== null ? `${t('time.total')} ${formatDuration(r.total_minutes)}` : null,
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
+                    {showAuthor && r.authorName && (
+                      <span className="recipe-author" data-testid="recipe-author">
+                        {r.authorName}
                       </span>
-                    )}
-                    {r.equipment && r.equipment.length > 0 && (
-                      <ul className="equipment-tags" data-testid="recipe-equipment">
-                        {r.equipment.map((name) => (
-                          <li key={name}>{storedName('equipment', name)}</li>
-                        ))}
-                      </ul>
                     )}
                   </Link>
                 </li>

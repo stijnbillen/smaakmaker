@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { waitForMail } from '../helpers/mailpit';
 import { backdateCodes } from '../helpers/pg';
+import { seedTileFields } from '../helpers/tiles';
 import { seedLanguage, signInViaStorage, storageKey } from '../helpers/session';
 import fr from '../../src/i18n/fr.json' with { type: 'json' };
 import nl from '../../src/i18n/nl.json' with { type: 'json' };
@@ -346,11 +347,15 @@ test.describe('auteur en datum bij een recept (crit. 8)', () => {
       timeZone: 'Europe/Brussels',
     }).format(new Date(ins.data!.created_at as string));
 
+    // R-036: the author is an extra the reader chooses for the tiles; the date lives on the detail page.
+    await seedTileFields(page, ['author']);
     await signInViaStorage(page, b.session);
     await page.goto('/');
     const row = page.locator('li, article').filter({ hasText: title });
     await expect(row).toBeVisible();
     await expect(row).toContainText('Annemie');
-    await expect(row).toContainText(date);
+    await row.getByRole('link').first().click();
+    await expect(page.getByText('Annemie').first()).toBeVisible();
+    await expect(page.getByText(date).first()).toBeVisible();
   });
 });

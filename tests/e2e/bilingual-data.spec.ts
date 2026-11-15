@@ -178,8 +178,8 @@ test.describe('crit. 5: filtering works across languages', () => {
     await expect(item(page, title)).toHaveCount(1);
     await expect(item(page, other)).toHaveCount(0);
     await expect(page).toHaveURL(/gerief=oven/);
-    // The equipment labels on the overview card show the French name too.
-    await expect(item(page, title).getByTestId('recipe-equipment')).toContainText('four');
+    // R-036 (T-037): the tile has no equipment labels any more; the French name shows on the detail page (above).
+    await expect(item(page, title).getByTestId('recipe-equipment')).toHaveCount(0);
   });
 
   test('the same URL gives the same selection in Dutch, and a hand-typed French name works', async ({ page }) => {

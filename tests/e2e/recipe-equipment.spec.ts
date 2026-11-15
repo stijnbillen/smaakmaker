@@ -193,9 +193,10 @@ test.describe('crit. 3: visible on the detail page and in the overview', () => {
     await expect(detail).toContainText(`Airfryer${s}`);
 
     await page.goto('/');
-    const inList = item(page, title).getByTestId('recipe-equipment');
-    await expect(inList).toContainText(`Oven${s}`);
-    await expect(inList).toContainText(`Airfryer${s}`);
+    // R-036 (T-037): equipment is no longer on the overview tile, only on the detail page.
+    await expect(item(page, title)).toBeVisible();
+    await expect(item(page, title).getByTestId('recipe-equipment')).toHaveCount(0);
+    await expect(item(page, title)).not.toContainText(`Oven${s}`);
   });
 
   test('a recipe without equipment shows no heading and no empty element', async ({ page }) => {
@@ -220,7 +221,8 @@ test.describe('crit. 3: visible on the detail page and in the overview', () => {
     await expect(page.getByTestId('recipe-equipment')).toContainText(long);
     expect(await noHorizontalScroll(page)).toBeLessThanOrEqual(0);
     await page.goto('/');
-    await expect(item(page, title).getByTestId('recipe-equipment')).toContainText(long);
+    await expect(item(page, title)).toBeVisible();
+    await expect(item(page, title).getByTestId('recipe-equipment')).toHaveCount(0); // R-036: not on the tile
     expect(await noHorizontalScroll(page)).toBeLessThanOrEqual(0);
     await page.goto(`/recept/${row.id}/bewerken`);
     await expect(equipmentChoice(page, long)).toBeVisible();

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import nlJson from '../../src/i18n/nl.json' with { type: 'json' };
 import { signInViaStorage, supabaseRoutePattern } from '../helpers/session';
+import { seedTileFields } from '../helpers/tiles';
 import {
   adminClient,
   assertSupabaseUp,
@@ -284,8 +285,10 @@ test.describe('crit. 6 and 7: list and rights', () => {
 });
 
 test.describe('crit. 5: overview', () => {
-  test('shows "4,3 · 3 reviews" with reviews and nothing without', async ({ page }) => {
+  // R-036 (T-037): the tile shows "★ 4,3" only when "Sterren" is chosen in the Profile (default off).
+  test('shows "★ 4,3" with reviews and nothing without, when the stars are chosen', async ({ page }) => {
     await signInViaStorage(page, u1.session);
+    await seedTileFields(page, ['rating']);
     const withTitle = unique('Met reviews');
     const withoutTitle = unique('Zonder reviews');
     await recipeWith(withTitle, [
@@ -296,7 +299,7 @@ test.describe('crit. 5: overview', () => {
     await recipeWith(withoutTitle);
     await page.goto('/');
     const withItem = page.getByRole('listitem').filter({ hasText: withTitle });
-    await expect(withItem.getByTestId('recipe-rating')).toHaveText('4,3 · 3 reviews');
+    await expect(withItem.getByTestId('recipe-rating')).toHaveText('★ 4,3');
     const withoutItem = page.getByRole('listitem').filter({ hasText: withoutTitle });
     await expect(withoutItem).toBeVisible();
     await expect(withoutItem.getByTestId('recipe-rating')).toHaveCount(0);

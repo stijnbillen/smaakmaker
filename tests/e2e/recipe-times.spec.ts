@@ -25,6 +25,7 @@ import {
   totalField,
 } from '../helpers/recipe-form';
 import { seedLanguage, signInViaStorage, supabaseRoutePattern } from '../helpers/session';
+import { seedTileFields } from '../helpers/tiles';
 import { adminClient, assertSupabaseUp, createTestUser, deleteTestUser, insertRecipe, type TestUser } from '../helpers/supabase-admin';
 
 // T-006 / R-007: time fields in the form, display, and the overview filter. Local Supabase, viewport 360 x 640.
@@ -144,9 +145,10 @@ test.describe('crit. 3: display', () => {
     await expect(page.getByText(nl['time.total'], { exact: true })).toBeVisible();
     await expect(page.getByText('72 u', { exact: true })).toBeVisible();
 
+    // R-036: a tile shows only the total time, and only when the reader chose it (the prep time is not on a tile).
+    await seedTileFields(page, ['total']);
     await page.goto('/');
     const row = item(page, title);
-    await expect(row).toContainText('1 u 30 min');
     await expect(row).toContainText('72 u');
   });
 });

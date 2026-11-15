@@ -14,6 +14,7 @@ import {
   titleField,
 } from '../helpers/recipe-form';
 import { signInViaStorage } from '../helpers/session';
+import { seedTileFields } from '../helpers/tiles';
 import { assertSupabaseUp, createTestUser, deleteTestUser, insertRecipe, type TestUser } from '../helpers/supabase-admin';
 
 // T-005 / R-003 form: validation, limits, reordering, saving. Local Supabase, viewport 360 x 640.
@@ -191,7 +192,8 @@ test.describe('crit. 4 and 5: save, overview, detail', () => {
     await expect(steps.nth(0)).toContainText('Snijd de tomaten.');
     await expect(page.getByText(/Vera Vorm/)).toBeVisible(); // AuthorLine
 
-    // Overview: newest first, whole item opens the detail page.
+    // Overview: newest first, whole item opens the detail page. R-036: the author is a tile extra the reader chooses.
+    await seedTileFields(page, ['author']);
     await page.goto('/');
     const first = page.getByRole('listitem').first();
     await expect(first).toContainText(title);

@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page, type Route } from '@playwright/t
 import { autoOpenFilters } from '../helpers/overview';
 import { nl } from '../helpers/recipe-form';
 import { signInViaStorage } from '../helpers/session';
+import { seedTileFields } from '../helpers/tiles';
 import {
   adminClient,
   assertSupabaseUp,
@@ -33,6 +34,8 @@ test.beforeEach(async ({ page }) => {
   autoOpenFilters(page); // T-029: filters sit behind the "Filters" button
   s = Array.from({ length: 8 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('');
   await signInViaStorage(page, a.session);
+  // R-036 (T-037): the heart on the tile is a choice in the Profile, off by default; these tests need it.
+  await seedTileFields(page, ['favorite']);
 });
 
 const FAVORITES = /\/rest\/v1\/favorites/;

@@ -465,7 +465,8 @@ test.describe('crit. 8: combines with filters, sorting and the URL', () => {
     await searchWith(page, `feta${s}`);
     await expect(item(page, `Met foto ${s}`).getByTestId('recipe-main-photo')).toHaveCount(1);
     await expect(item(page, variant.title).getByTestId('variant-label')).toHaveText(nl['variant.label']);
-    await expect(item(page, rated.title).getByTestId('recipe-rating')).toBeVisible();
+    // R-036: the rating is an extra on the tile, off by default.
+    await expect(item(page, rated.title).getByTestId('recipe-rating')).toHaveCount(0);
   });
 });
 
