@@ -132,7 +132,10 @@ function Draai-Build($taak) {
     # testbestanden die wel liepen slaagden. Dan één keer opnieuw, maar alleen als er geen test faalde.
     # Vitest meldt dit als "Worker exited unexpectedly with exit code 3221226505", Playwright als
     # "worker process exited unexpectedly (code=3221226505".
-    if (-not $ok -and (Select-String -Path $bestand -Pattern 'Worker exited unexpectedly with exit code 3221226505', 'worker process exited unexpectedly \(code=3221226505' -Quiet) -and -not (Select-String -Path $bestand -Pattern '^\s*(FAIL|×)\s' -Quiet)) {
+    # Soms sterft vitest zonder een woord: de uitvoer eindigt direct na "RUN  v..." zonder "Test Files"-samenvatting
+    # (npm meldt dan een exitcode zonder testfout). Ook dat is een crash van de testrunner, geen testfout.
+    $stilleCrash = (Select-String -Path $bestand -Pattern '^\s*RUN\s+v\d' -Quiet) -and -not (Select-String -Path $bestand -Pattern 'Test Files\s' -Quiet)
+    if (-not $ok -and ((Select-String -Path $bestand -Pattern 'Worker exited unexpectedly with exit code 3221226505', 'worker process exited unexpectedly \(code=3221226505' -Quiet) -or $stilleCrash) -and -not (Select-String -Path $bestand -Pattern '^\s*(FAIL|×)\s' -Quiet)) {
         Schrijf-Log $taak 'build' 'worker-crash (geen testfout), opnieuw'
         # De crash kan een test midden in zijn opruimstap gestopt hebben; testresten in de gedeelde databank laten de herhaling falen.
         npx supabase db reset --local *> $null
