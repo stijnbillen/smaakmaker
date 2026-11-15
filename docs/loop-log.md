@@ -643,3 +643,13 @@
 - 2026-11-15 20:44 T-037 build: mislukt
 - 2026-11-15 20:44 T-037 stop: build of tests falen na 3 pogingen
 - 2026-11-15 20:44 - loop: geen taak meer
+- 2026-11-15 21:12 T-038 analist: KLAAR
+- 2026-11-15 21:18 T-038 tester: KLAAR
+- 2026-11-15 21:27 T-038 ontwikkelaar: BLOKKADE: test ÔÇö `i18n.test.ts` mist toegestane gelijke Engelse waarden (Volume, Reviews, Filters, Variant, "1 {name} in ml/g"), en `english.spec.ts` scant gebruikerstekst ("Kookboek van oma") als Nederlands en zoekt "Jan" als losse tekst.
+- 2026-11-15 21:28 T-038 tester: KLAAR
+- 2026-11-15 21:32 T-038 ontwikkelaar: BLOKKADE: test tests/unit/i18n.test.ts "no English value equals the Dutch one" mist `reviews.countOne`, `reviews.countMany` en `reviews.bodyCount` in `SAME_ALLOWED`; die waarden zijn in het Engels terecht gelijk aan het Nederlands.
+- 2026-11-15 21:32 T-038 tester: KLAAR
+- 2026-11-15 21:36 T-038 ontwikkelaar: KLAAR
+- 2026-11-15 21:37 T-038 build: worker-crash (geen testfout), opnieuw
+- 2026-11-15 21:39 T-038 build: mislukt
+- 2026-11-15 21:39 T-038 stop: build of tests falen na 3 pogingen

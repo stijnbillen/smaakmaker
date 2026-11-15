@@ -511,3 +511,10 @@ Keuzes die tijdens de bouw vallen en geen kernbeslissing zijn. Kernbeslissingen 
 - Titel afgekapt met `-webkit-line-clamp: 2`; foto's `loading="lazy"` in een vierkant kader met `aspect-ratio` (`--tile-photo-ratio`), zodat de lijst niet verspringt.
 - Variant-label en "k van n" blijven op de tegel (beslissing eigenaar); kookgerief, datum en preptijd niet.
 - Tegelafstanden heten `--space-tile-gap`/`--space-tile-padding`: de stijlscan accepteert in margin/padding/gap alleen `--space-*`-tokens. Frans "Auteur(e)" omdat de i18n-test identieke nl/fr-waarden weigert.
+
+## T-038 — Engels als derde taal (R-035)
+- `catalogLang(lang)` in `catalog.ts` beeldt `en` op `nl` af voor de databank (`p_lang`, kolomkeuze in `displayName`); de databank kent nog geen Engelse namen (R-040). Weergavefuncties nemen `Language`, API-functies mappen zelf.
+- Decimaalteken via `decimalMark()` (`recipe.ts`, uit `locale()`): komma in nl/fr, punt in en; de invoerparser aanvaardt beide.
+- `locale()` en paginatitel via een `Record<Language, …>`; Engels is `en-GB`.
+- Migratie `20261115110000_invitations_lang_en.sql` verruimt de `invitations.lang`-check en herdefinieert `send_invitation` (zelfde rechten en daglimiet); oudere migraties ongewijzigd.
+- Mailscript: takken fr / nl / en met één blok, anders drie blokken nl → fr → en; onderwerp `{nl} / {fr} / {en}`.
