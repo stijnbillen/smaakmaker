@@ -610,3 +610,13 @@
 - 2026-11-15 14:36 T-035 build: mislukt
 - 2026-11-15 14:36 T-035 stop: eindcontrole faalt
 - 2026-11-15 14:36 - loop: geen taak meer
+- 2026-11-15 14:50 T-036 analist: KLAAR
+- 2026-11-15 14:53 T-036 tester: KLAAR
+- 2026-11-15 14:55 T-036 ontwikkelaar: KLAAR
+- 2026-11-15 15:07 T-036 build: worker-crash (geen testfout), opnieuw
+- 2026-11-15 15:20 T-036 build: mislukt
+- 2026-11-15 15:20 T-036 ontwikkelaar: BLOKKADE: test language.spec.ts:470 verwacht stappen en review zichtbaar zonder tab te kiezen; tester moet `?tab=bereiding` en `?tab=reviews` gebruiken.
+- 2026-11-15 15:20 T-036 tester: KLAAR
+- 2026-11-15 15:22 T-036 ontwikkelaar: BLOKKADE: test `language.spec.ts:492-497` verwacht 'Jan' (reviewer, alleen in het verborgen Reviews-paneel) op de standaardtab Ingredi├½nten; verplaats die check naar de `?tab=reviews`-stap. De `recipe-trait-tags`-crash (worker exit 3221226505) was een eenmalige workercrash en slaagt nu.
+- 2026-11-15 15:22 T-036 tester: KLAAR
+- 2026-11-15 15:22 T-036 stop: build of tests falen na 3 pogingen

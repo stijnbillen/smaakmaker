@@ -495,3 +495,10 @@ Keuzes die tijdens de bouw vallen en geen kernbeslissing zijn. Kernbeslissingen 
 - Eén component `MissingInfo` (tekst + "Aanvullen"-link) voor de vier ontbrekende delen; de knop hangt aan `canEdit`, dus alleen de auteur. Bereiding-tekst staat onder één sleutel (`recipe.stepsMissing`) zodat het tabpaneel (R-034) hem hergebruikt.
 - "Aanvullen" opent het bewerkformulier zonder anker naar het veld (eenvoudig gehouden).
 - Overzichtskaart toont alleen de ingevulde tijden, met " · " enkel als beide er zijn.
+
+## T-036 — Tabbladen op het recept (R-034)
+- URL-waarden zijn vaste Nederlandse slugs (`ingredienten`, `bereiding`, `reviews`), onafhankelijk van de taal; een tik schrijft met `replace`, andere parameters blijven, een onbekende waarde wordt niet herschreven.
+- Alle drie de panelen blijven gemonteerd (`hidden` voor de niet-gekozen), zodat porties en getypte reviewtekst een tabwissel overleven.
+- Automatische activatie: een pijl, Home of End selecteert meteen (WAI-ARIA-patroon).
+- `fetchRecipe` laadt `rating_count` mee (`reviewCount`) zodat de tab meteen "Reviews (n)" toont; `ReviewSection` overschrijft het getal via `onCountChange`. Dit wijkt bewust af van "geen extra velden in `fetchRecipe`" (T-016): het is een label, geen tweede samenvatting.
+- De koppen "Ingrediënten", "Bereiding" en "Reviews" in de panelen vervallen; het tablabel benoemt het paneel via `aria-labelledby`. De porties-regelaar staat nu boven de tabs.
