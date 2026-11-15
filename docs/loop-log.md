@@ -597,3 +597,15 @@
 - 2026-11-11 14:07 T-034 reviewer: GOEDGEKEURD
 - 2026-11-11 14:18 T-034 build: geslaagd
 - 2026-11-11 14:18 T-034 savepoint: gecommit
+- 2026-11-15 13:40 T-035 analist: KLAAR
+- 2026-11-15 13:44 T-035 tester: KLAAR
+- 2026-11-15 13:50 T-035 ontwikkelaar: BLOKKADE: test ÔÇö i18n.test.ts eist de verwijderde sleutels nog, incomplete-recipes db-test voegt favoriet toe met user_id (403), en de fr-e2e-test zoekt het titelveld met de NL-naam.
+- 2026-11-15 13:50 T-035 tester: KLAAR
+- 2026-11-15 13:52 T-035 ontwikkelaar: KLAAR
+- 2026-11-15 13:53 T-035 build: mislukt
+- 2026-11-15 14:09 T-035 ontwikkelaar: KLAAR
+- 2026-11-15 14:21 T-035 build: worker-crash (geen testfout), opnieuw
+- 2026-11-15 14:33 T-035 build: geslaagd
+- 2026-11-15 14:35 T-035 reviewer: GOEDGEKEURD
+- 2026-11-15 14:36 T-035 build: mislukt
+- 2026-11-15 14:36 T-035 stop: eindcontrole faalt

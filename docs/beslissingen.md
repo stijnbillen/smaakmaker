@@ -488,3 +488,10 @@ Keuzes die tijdens de bouw vallen en geen kernbeslissing zijn. Kernbeslissingen 
 - **Limieten in triggers met advisory lock** (100 eigen items `P0100`, 3000 marks `P0101`); `clear_week_menu()` wist nu ook beide tabellen in één transactie.
 - **Weergave-eenheden alleen g/kg en ml/l** uit i18n (`shopping.unit*`); de eenheid wordt gekozen ná afronden op 2 decimalen.
 - **Marks en eigen items worden gepagineerd/gesplitst opgehaald** (1000 per pagina, 100 id's per `in`-aanroep) wegens de rijlimiet van PostgREST en de URL-lengte.
+
+## T-035 — Onvolledige recepten (R-039)
+- Migratie `20261115100000_incomplete_recipes.sql` laat alleen de checks `recipes_prep_required`/`recipes_total_required` vallen en maakt `recipe_steps_valid` 0–40; geen datawijziging. Bereik en volgorde (`total >= prep`) blijven en gelden vanzelf alleen bij ingevulde tijden (check op `null` slaagt). Dit vervangt de oude regel "tijden verplicht (`is not null`)" en "een rij zonder tijden toont niets".
+- `parseMinutes('')` geeft `{ ok: true, value: null }`; `toRow` schrijft dan `null`, nooit 0.
+- Eén component `MissingInfo` (tekst + "Aanvullen"-link) voor de vier ontbrekende delen; de knop hangt aan `canEdit`, dus alleen de auteur. Bereiding-tekst staat onder één sleutel (`recipe.stepsMissing`) zodat het tabpaneel (R-034) hem hergebruikt.
+- "Aanvullen" opent het bewerkformulier zonder anker naar het veld (eenvoudig gehouden).
+- Overzichtskaart toont alleen de ingevulde tijden, met " · " enkel als beide er zijn.
