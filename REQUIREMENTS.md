@@ -12,7 +12,7 @@ Status per requirement:
 Elke requirement heeft een ID (R-xxx), een beschrijving en acceptatiecriteria die een tester automatisch kan controleren.
 
 Afspraken die voor alle requirements gelden:
-- Alle zichtbare teksten zijn Nederlands en staan in één tekstbestand (`nl.json`).
+- Alle zichtbare teksten staan in tekstbestanden per taal (`nl.json`, `fr.json` en vanaf R-035 `en.json`) met dezelfde sleutels in elk bestand; een eis die "`nl.json` en `fr.json`" noemt, geldt vanaf R-035 ook voor `en.json`.
 - Tijden zijn gehele minuten. Bytes: 1 MB = 1.048.576 bytes.
 - Rechten worden afgedwongen in de databank (rij-niveau-regels), niet alleen in de interface.
 - Zoektermen en tagnamen vergelijken hoofdletter- en accentongevoelig ("Crème" = "creme").
@@ -121,7 +121,7 @@ Afspraken die voor alle requirements gelden:
   - [ ] Verwijderen vraagt bevestiging; het recept verdwijnt uit overzicht, favorieten (R-014) en zoekresultaten.
   - [ ] Verlaat de gebruiker het formulier met niet-opgeslagen wijzigingen, dan vraagt de app "Wijzigingen weggooien?".
 - **Wijziging:** ingrediëntnaam en eenheid worden gekozen uit de databank (R-018, R-020); vrije tekst blijft geldig als de gebruiker niets wil opslaan. Een regel krijgt een optioneel formaat (klein, middelgroot, groot). Alle criteria hierboven over lengtes en aantallen blijven gelden.
-- **Buiten scope:** Import van websites, video, meerdere ingrediëntgroepen.
+- **Buiten scope:** Import van websites, video, meerdere ingrediëntgroepen. Wijziging 2026-11-15: importeren uit tekst en uit een Facebook-link staat in R-037 en R-038; stappen zijn niet langer verplicht (R-039).
 
 ### R-007 — Preptijd en totale doorlooptijd
 - **Status:** Goedgekeurd
@@ -475,12 +475,101 @@ Een gedeelde databank van ingrediënten en eenheden, zodat "broccoli", "brocoli"
 
 ---
 
+## Recept en overzicht: tabbladen, raster en onvolledige recepten
+
+### R-039 — Onvolledige recepten
+- **Status:** Goedgekeurd
+- **Wijziging:** werkt R-003 en R-007 bij: bereidingsstappen en beide tijden zijn niet langer verplicht (een geïmporteerd recept, R-037, heeft ze vaak niet). Ingrediënten (minstens 1), titel en porties blijven verplicht.
+- **Beschrijving:** Een recept mag ontbreken aan bereiding, preptijd, totale tijd en foto. De app toont dan duidelijk wat nog niet ingevuld is, in plaats van een leeg scherm of "0 min".
+- **Acceptatiecriteria:**
+  - [ ] Het formulier en de databank accepteren een recept met 0 stappen; de eis "minstens 1 stap" (R-003) vervalt. Een aanwezige stap heeft nog altijd 1–1000 tekens, hoogstens 40 stappen.
+  - [ ] Preptijd en totale tijd zijn elk optioneel (leeg of 0 tot en met 4320 hele minuten). Zijn beide ingevuld, dan geldt nog altijd totale tijd ≥ preptijd (R-007); is maar één ingevuld, dan geldt die controle niet. Een lege waarde wordt als leeg opgeslagen, niet als 0; "0 min" blijft een geldige ingevulde waarde.
+  - [ ] Bestaande recepten behouden hun stappen en tijden; de migratie verliest geen gegevens.
+  - [ ] Een recept zonder stappen toont op de plaats van de bereiding "Bereiding nog niet ingevuld." Een recept zonder preptijd toont "Preptijd nog niet ingevuld.", zonder totale tijd "Totale tijd nog niet ingevuld." Een recept zonder foto toont de vervangafbeelding (R-005) met "Nog geen foto".
+  - [ ] Alleen de auteur ziet bij elk van die teksten een knop "Aanvullen" die het bewerkformulier opent; andere gebruikers (ook een beheerder) zien de tekst zonder knop.
+  - [ ] Een recept zonder tijd telt niet mee zodra een tijdfilter een maximum heeft (R-029); bij "Geen limiet" staat het wel in de lijst. Bij sorteren op preptijd of totale tijd (R-028) staan recepten zonder die tijd onderaan, in beide richtingen.
+  - [ ] Het overzicht en de tegels (R-036) tonen bij een lege tijd niets (geen "0 min" en geen streepje).
+  - [ ] Een variant (R-006) van een recept zonder stappen of tijden heeft er ook geen.
+  - [ ] Alle nieuwe teksten staan in `nl.json` en `fr.json` met dezelfde sleutels (en vanaf R-035 ook in `en.json`).
+- **Buiten scope:** Ontbrekende porties of ingrediënten toestaan, een melding "recept onvolledig" in het overzicht, automatisch aanvullen.
+
+### R-034 — Tabbladen op het recept
+- **Status:** Goedgekeurd
+- **Beschrijving:** Op de detailpagina staan Ingrediënten, Bereiding en Reviews als tabbladen naast elkaar, zodat de pagina korter is en je niet ver hoeft te scrollen.
+- **Acceptatiecriteria:**
+  - [ ] Onder de titel, foto's, tijden en porties (met omrekenen, R-013) staat een tablist met precies drie tabs in de volgorde "Ingrediënten", "Bereiding", "Reviews (n)", waarbij n het aantal reviews is ("Reviews (0)" als er geen zijn). Het is een echte tablist (`role="tablist"`, `role="tab"` met `aria-selected`, `role="tabpanel"`) en met de pijltjestoetsen te bedienen.
+  - [ ] Standaard is "Ingrediënten" geselecteerd. Tik op een tab toont alleen het bijhorende paneel; de andere twee zijn verborgen (niet in de zichtbare pagina).
+  - [ ] Het Ingrediënten-paneel toont de ingrediënten (omgerekend naar de gekozen porties). Het Bereiding-paneel toont de stappen met temperaturen in de gekozen eenheid (R-031), of "Bereiding nog niet ingevuld." (R-039). Het Reviews-paneel toont de reviews en het formulier voor een review (R-012).
+  - [ ] De gekozen tab staat in de URL (`?tab=ingredienten`, `?tab=bereiding`, `?tab=reviews`). Herladen of terug naar de pagina toont dezelfde tab; een onbekende waarde toont "Ingrediënten".
+  - [ ] Wisselen van tab verandert de gekozen porties niet en wist niets wat de gebruiker in het reviewformulier typte.
+  - [ ] Tags, kookgerief, bron, opmerking, varianten en de knoppen (favoriet, weekmenu, variant, bewerken, verwijderen) blijven zichtbaar buiten de tabs en werken zoals voorheen.
+  - [ ] De drie tabs zijn minstens 44 px hoog, passen naast elkaar op 360 px zonder horizontaal scrollen en zonder afgesneden label, in Nederlands en Frans (en Engels vanaf R-035).
+  - [ ] Alle nieuwe teksten staan in `nl.json` en `fr.json` met dezelfde sleutels (en vanaf R-035 ook in `en.json`).
+- **Buiten scope:** Wisselen van tab door te vegen, onthouden van de laatst gekozen tab voor andere recepten, tabs in het bewerkformulier.
+
+### R-036 — Overzicht als raster
+- **Status:** Goedgekeurd
+- **Wijziging:** werkt R-003 bij (het overzicht toont per recept titel, tijden en auteur) en R-014, R-028 voor zover ze de lijst beschrijven.
+- **Beschrijving:** Het overzicht en het scherm Favorieten tonen recepten als tegels, twee naast elkaar, zodat er meer recepten in beeld zijn. Elke gebruiker kiest zelf wat er behalve foto en titel op een tegel staat.
+- **Acceptatiecriteria:**
+  - [ ] Het overzicht en Favorieten tonen recepten in een raster van 2 kolommen op 360 px breed, met gelijke tussenruimte en zonder horizontaal scrollen; elke tegel is minstens 44 px hoog en één tikdoel dat het recept opent.
+  - [ ] Een tegel heeft altijd de hoofdfoto (vierkant bijgesneden; zonder foto de vervangafbeelding, R-039) en de titel, hoogstens 2 regels, met "…" als de titel langer is.
+  - [ ] In het Profiel staat een keuze "Op de tegels tonen" met vier selectievakjes: Sterren, Totale tijd, Auteur, Favoriet-hartje. Standaard staat geen van de vier aan. De keuze wordt op het toestel bewaard (zoals de taalkeuze en R-031) en geldt na heropenen van de app.
+  - [ ] Sterren toont het gemiddelde met één decimaal en een ster ("★ 4,5"), en niets bij een recept zonder reviews. Totale tijd toont de tijd in de notatie van R-007 en niets als de tijd ontbreekt. Auteur toont de weergavenaam.
+  - [ ] Het hartje staat op de foto, toont of het recept favoriet is en wisselt dat met één tik zonder het recept te openen (R-014); het hartje is een apart tikdoel van minstens 44 × 44 px.
+  - [ ] Sterren, tijd en auteur staan onder de titel op één of twee regels en laten de tegel niet breder worden; een lange weergavenaam wordt afgekapt.
+  - [ ] Filteren, sorteren, zoeken en het tijdfilter (R-028, R-029) werken ongewijzigd; de resultaten tonen in hetzelfde raster. De lege toestand ("Nog geen recepten.") en de laadtoestand blijven en staan over de volle breedte.
+  - [ ] Een lijst van 100 recepten blijft bruikbaar; de tegels laden foto's op een manier die niet alle foto's tegelijk binnenhaalt (uitgestelde laadwijze).
+  - [ ] Alle nieuwe teksten staan in `nl.json` en `fr.json` met dezelfde sleutels (en vanaf R-035 ook in `en.json`).
+- **Buiten scope:** Een keuze tussen lijst en raster, meer dan 2 kolommen op breedtes boven 360 px, de keuze in het account bewaren, andere gegevens op de tegel (tags, porties, preptijd).
+
+### R-037 — Recept inladen uit tekst
+- **Status:** Goedgekeurd
+- **Wijziging:** werkt R-003 bij (buiten scope: import) en R-004: de originele tekst telt mee in de limiet.
+- **Beschrijving:** Een gebruiker plakt de tekst van een recept (bv. het bijschrift van een Facebook-video); de app haalt er titel, ingrediënten en, indien aanwezig, porties en bereiding uit, bewaart het recept meteen en bewaart ook de volledige originele tekst. Het uitlezen gebeurt met vaste regels, niet met AI.
+- **Acceptatiecriteria:**
+  - [ ] Op het scherm "Nieuw" staat een knop "Importeren" naast het gewone formulier. Het importscherm heeft een veld "Link (optioneel)", een tekstvak "Tekst van het recept" (hoogstens 10.000 tekens; meer wordt geweigerd met een melding) en een knop "Importeren".
+  - [ ] Is het tekstvak leeg (alleen spaties), dan gebeurt er niets bij de knop zonder link, en met alleen een link volgt R-038; zonder beide toont de app een melding bij het tekstvak.
+  - [ ] De titel is de eerste niet-lege regel van de tekst, na weghalen van spaties, tot 100 tekens (langer wordt afgekapt). De emoji blijft staan.
+  - [ ] Voorbeeld 1 (tekst van "Live to 100 Minestrone", zie `tests/fixtures/import-minestrone.txt`): titel "This is my Live to 100 Minestrone 💙", porties 4, en 17 ingrediëntregels, onder andere 100 g "dried borlotti beans or 250g tinned borlotti beans" (de hele regel blijft één ingrediënt, hoeveelheid en eenheid uit het eerste deel), 1 "onion", 2 "celery sticks", 2 el "extra virgin olive oil, plus extra for drizzling", 3 "sun-dried tomatoes", en de regels zonder hoeveelheid ("Fine sea salt and freshly", "Ground black pepper", "Fregula or any small pasta shape (optional)"). Geen bereiding.
+  - [ ] Voorbeeld 2 (tekst van "caramelized onion butter sauce", `tests/fixtures/import-onion-sauce.txt`): titel "How to make a caramelized onion butter sauce 🧅", porties 1 (zie volgend criterium), en 6 ingrediëntregels uit de lijst met sterretjes: 8 el "butter, cold", 1 "onion, julienned", "Salt to taste" zonder hoeveelheid, 3 "garlic cloves, minced", 1 "cup" "white wine", 2 "cup" "chicken stock". Geen bereiding en geen tijden. De zin "Follow the below link…" en de hashtags zijn geen ingrediënt.
+  - [ ] De ingrediëntenlijst begint na een regel die "ingredients" (ook "ingrediënten", "ingrédients", hoofdletters genegeerd) als kopwoord heeft, of bestaat uit regels die beginnen met een opsommingsteken (`*`, `-`, `•`) of een hoeveelheid; ze eindigt bij een lege regel, een hashtag-regel, een regel met alleen een link, "Minder weergeven" / "See less" / "Voir moins" of een kopwoord voor de bereiding (method, instructions, directions, bereiding, préparation). Een regel die porties aangeeft ("Serves 4", "Makes 6", "voor 4 personen", "pour 4 personen", "4 portions") wordt geen ingrediënt maar bepaalt de porties.
+  - [ ] Zijn er geen porties in de tekst, dan wordt 1 opgeslagen (R-013 vraagt porties van 1–99). De stappen worden herkend uit regels onder een kopwoord voor de bereiding of uit genummerde regels ("1.", "2)", "Step 1") na de ingrediënten; ze worden één stap per regel (1–1000 tekens, hoogstens 40, langere regels worden afgekapt). Zonder stappen wordt het recept zonder stappen bewaard (R-039). Tijden worden niet uit de tekst gehaald.
+  - [ ] Per ingrediëntregel herkent de app hoeveelheid (geheel getal, decimaal met punt of komma, breuk als "1/2" of "½", of bereik waarbij het laagste getal geldt), eenheid en naam. Eenheden die in de databank staan, ook in hun Engelse en Franse naam of afkorting (g, kg, ml, l, tablespoon / tablespoons / Tbsp → el, teaspoon / tsp → tl, stuk, clove → teentje), worden de databankeenheid; een onbekende eenheid ("cup") blijft vrije tekst van hoogstens 20 tekens. Een regel zonder hoeveelheid krijgt geen hoeveelheid.
+  - [ ] De naam wordt een databankingrediënt (R-018) als hij exact overeenkomt met een naam of synoniem in een taal (hoofdletter- en accentongevoelig, enkelvoud en meervoud met een eindklinker-"s" gelijkgesteld, bv. "onion" = "onions"); anders is het vrije tekst van 1–80 tekens. De import voegt zelf nooit iets toe aan de databank.
+  - [ ] Wordt geen enkele ingrediëntregel herkend, dan bewaart de app niets en toont "Geen ingrediënten gevonden. Controleer de tekst." bij het tekstvak; wat de gebruiker plakte blijft staan.
+  - [ ] Bij geslaagd uitlezen wordt het recept meteen bewaard met de importerende gebruiker als auteur en gaat de app naar de detailpagina met de melding "Recept bewaard. Controleer de ingrediënten." Is het veld Link ingevuld (of kwam de tekst uit een link, R-038), dan staat die link in Bron (R-015, hoogstens 200 tekens; langer wordt de Bron weggelaten); anders is Bron leeg.
+  - [ ] De volledige originele tekst (zoals geplakt, tot 10.000 tekens) wordt bij het recept bewaard in de databank. Elke gebruiker die het recept ziet, kan hem opvragen met een knop "Originele tekst" op de detailpagina; de tekst staat daar alleen-lezen, behoudt regeleinden en wordt als gewone tekst getoond (geen opmaak of scripts uit de tekst, ook niet bij "<" of "&").
+  - [ ] De originele tekst telt mee in de limiet van 2 MB per recept (R-004); een geïmporteerd recept dat daardoor te groot is, wordt geweigerd met de bestaande melding.
+  - [ ] Een geïmporteerd recept heeft het gewone gedrag van elk recept: alleen de auteur wijzigt het, een beheerder verwijdert het, het kan een variant hebben, favoriet zijn en in het weekmenu staan. Een variant kopieert de originele tekst niet. Wijzigen van het recept verandert de originele tekst niet.
+  - [ ] Is de databank onbereikbaar, dan toont de app "Geen verbinding. Probeer opnieuw." (R-001) en blijft de geplakte tekst staan.
+  - [ ] Alle nieuwe teksten staan in `nl.json` en `fr.json` met dezelfde sleutels (en vanaf R-035 ook in `en.json`).
+- **Buiten scope:** Uitlezen met AI (staat onder Toekomst), bereidingstijd of preptijd uit de tekst halen, foto's overnemen, vertalen van de tekst, ontdubbelen van dezelfde import, achteraf opnieuw uitlezen, de originele tekst bewerken.
+
+### R-038 — Recept inladen via een Facebook-link
+- **Status:** Goedgekeurd
+- **Beschrijving:** De gebruiker geeft een Facebook-link; de app haalt de tekst van de pagina op via een Supabase-functie (de browser mag Facebook niet rechtstreeks bevragen) en gaat verder zoals bij R-037. Lukt het ophalen niet, dan vraagt de app de tekst te plakken.
+- **Acceptatiecriteria:**
+  - [ ] Is op het importscherm (R-037) alleen het veld Link ingevuld en het tekstvak leeg, dan haalt de app de tekst op en vult die in als de tekst van R-037; daarna volgen titel, uitlezen, bewaren en originele tekst zoals daar.
+  - [ ] De functie is een Supabase Edge Function. Alleen een aangemelde gebruiker kan ze aanroepen; zonder geldige aanmelding is het antwoord 401 en wordt er niets opgehaald. De functie bevat of vereist geen geheime sleutel in de client, en de client bevat alleen de publieke sleutel.
+  - [ ] Alleen links met `https://` en de host `facebook.com`, `www.facebook.com`, `m.facebook.com`, `web.facebook.com` of `fb.watch` worden opgehaald. Elk ander adres (andere sites, `http://`, `facebook.com.evil.example`, een IP-adres, een adres met gebruikersnaam of wachtwoord, een poort, `localhost`, een niet-geldige tekst) wordt geweigerd zonder iets op te halen, met de melding "Alleen Facebook-links kunnen worden ingeladen."
+  - [ ] Een doorverwijzing (redirect) wordt alleen gevolgd binnen diezelfde lijst hosts, hoogstens 3 keer; een doorverwijzing naar elders breekt af.
+  - [ ] De functie wacht hoogstens 10 seconden, leest hoogstens 1 MB van de pagina en geeft hoogstens 10.000 tekens terug, uit de beschrijving die Facebook voor de pagina opgeeft (`og:description`, anders de `description`-metatag). Het resultaat is gewone tekst; opmaak en scripts uit de pagina worden niet doorgegeven.
+  - [ ] Geeft Facebook een fout, een inlogpagina, een leeg of afgekapt antwoord (geen beschrijving gevonden), of duurt het te lang, dan toont de app "De tekst kon niet worden opgehaald. Plak de tekst van het recept hieronder." en staat de cursor in het tekstvak, met de link behouden voor Bron. Er wordt niets bewaard.
+  - [ ] Per gebruiker zijn hoogstens 20 ophaalpogingen per 24 uur toegestaan (gelukte en mislukte samen); de 21e wordt geweigerd met "Te veel pogingen. Probeer het later opnieuw." zonder iets op te halen. De teller staat in de databank en is niet door de gebruiker te wijzigen.
+  - [ ] De tests halen nooit echt Facebook op: de ophaalstap is vervangbaar door een lokale testpagina met de beschrijving van de twee voorbeelden uit R-037, en de tests tonen dat beide voorbeeld-links na ophalen dezelfde recepten opleveren als het plakken van de tekst.
+  - [ ] Is de databank of de functie onbereikbaar, dan toont de app "Geen verbinding. Probeer opnieuw." (R-001) en blijft wat de gebruiker intikte staan.
+  - [ ] Alle nieuwe teksten staan in `nl.json` en `fr.json` met dezelfde sleutels (en vanaf R-035 ook in `en.json`).
+- **Buiten scope:** Andere sites (Instagram, TikTok, YouTube, gewone websites), inloggen bij Facebook, de volledige tekst achter "Minder weergeven" als Facebook die niet meegeeft, foto's of video overnemen, AI.
+
+---
+
 ## Taal
 
 ### R-023 — Tweetalige interface
 - **Status:** Goedgekeurd
 - **Beschrijving:** De hele interface is beschikbaar in het Nederlands en het Frans. De gebruiker kiest zelf.
-- **Wijziging:** vervangt de eis "interface Nederlands" (CLAUDE.md, Niet-functionele eisen) door "Nederlands en Frans".
+- **Wijziging:** vervangt de eis "interface Nederlands" (CLAUDE.md, Niet-functionele eisen) door "Nederlands en Frans". Wijziging 2026-11-15: Engels komt erbij als derde taal (R-035 voor de interface, R-040 voor de namen in de databank).
 - **Acceptatiecriteria:**
   - [ ] Alle zichtbare teksten staan in `nl.json` en `fr.json`. Beide bestanden hebben exact dezelfde sleutels, geen lege waarden en dezelfde plaatsaanduidingen (bv. `{n}`); een test controleert dat.
   - [ ] Een taalkeuze (Nederlands / Français) staat op het aanmeldscherm en op Profiel. De keuze blijft bewaard op het toestel, ook na herladen en opnieuw openen.
@@ -520,15 +609,48 @@ Een gedeelde databank van ingrediënten en eenheden, zodat "broccoli", "brocoli"
   - [ ] De inlogmail bevat Nederlands en Frans; getal-, tijd- en datumnotatie volgen R-023.
   - [ ] Alle bestaande tests slagen na de omzetting: tests die de tweede taal gebruiken, draaien met "fr" en Franse zoektermen (bv. "tomate", "pomme de terre"); geen test of bronbestand bevat nog Engelse gebruikerstermen als testgegevens of een verwijzing naar "en.json".
   - [ ] Elk scherm past in beide talen op 360 px zonder horizontaal scrollen (Franse teksten zijn vaak langer).
-- **Buiten scope:** Engels als derde taal, vertalen van recepttekst.
+- **Buiten scope:** Engels als derde taal (toegevoegd in R-035 en R-040, 2026-11-15), vertalen van recepttekst.
+
+### R-035 — Engels als derde taal: interface
+- **Status:** Goedgekeurd
+- **Wijziging:** werkt R-023 en R-026 bij: de interface heeft drie talen, Nederlands, Frans en Engels. Overal waar eerdere requirements "`nl.json` en `fr.json`" noemen, komt `en.json` erbij.
+- **Beschrijving:** De hele interface is ook in het Engels beschikbaar; de gebruiker kiest zelf uit Nederlands, Frans en Engels. De namen van ingrediënten, eenheden, tags en kookgerief volgen in R-040.
+- **Acceptatiecriteria:**
+  - [ ] `en.json` bestaat en heeft exact dezelfde sleutels als `nl.json` en `fr.json`, geen lege waarden en dezelfde plaatsaanduidingen (bv. `{n}`); een test controleert alle drie de bestanden onderling.
+  - [ ] De taalkeuze (Nederlands / Français / English) staat op het aanmeldscherm en op Profiel, blijft op het toestel bewaard en werkt meteen zonder herladen; `<html lang>` en de paginatitel volgen de taal.
+  - [ ] Bij het eerste bezoek zonder keuze: browsertaal die met "fr" begint → Frans, met "en" → Engels, anders Nederlands. Een eerder opgeslagen keuze "en" (die sinds R-026 niet meer geldig was) wordt nu Engels; een onbekende opgeslagen waarde valt terug op de browsertaal.
+  - [ ] Alle zichtbare teksten zijn vertaald: ook meldingen, bevestigingsvragen, labels voor schermlezers (`aria-label`) en plaatsaanduidingen. Bevat de app een tekst die niet in `en.json` staat, dan toont ze de Nederlandse tekst niet stilletjes: de test faalt.
+  - [ ] Getalnotatie volgt de taal: in het Engels 0.25 (punt), tijd "1 h 30 min", datums in de notatie en-GB; een hoeveelheid invoeren accepteert in alle talen komma en punt. Formaten tonen "small", "medium", "large"; de eenheden uit R-033 krijgen hun Engelse namen in R-040.
+  - [ ] De inlogmail en de uitnodigingsmail (onderwerp en tekst) bevatten Nederlands, Frans en Engels, in die volgorde; ze worden gegenereerd uit de drie tekstbestanden door `scripts/make-email-templates.mjs`. De eigenaar plakt de nieuwe templates zelf in het Supabase-dashboard.
+  - [ ] In het Nederlands en het Frans blijven alle teksten letterlijk zoals nu, zodat bestaande tests slagen; de tests van de interface draaien ook één keer in het Engels.
+  - [ ] In elke taal past elk scherm op 360 px breed zonder horizontaal scrollen en zonder afgesneden knoptekst.
+  - [ ] Teksten van gebruikers (titel, stappen, bron, opmerking, review, namen) worden niet vertaald.
+- **Buiten scope:** Meer dan drie talen, taal per account bewaren, automatisch vertalen van recepten, rechts-naar-linksschrift, Amerikaanse eenheden als weergavekeuze.
+
+### R-040 — Engels als derde taal: namen in de databank
+- **Status:** Goedgekeurd
+- **Wijziging:** werkt R-018, R-020, R-021, R-022 en R-024 bij: ingrediënten, eenheden, tags en kookgerief krijgen naast een Nederlandse en Franse ook een Engelse naam (`name_en`); R-026 liet de kolom "en" weghalen, dat wordt hier omgekeerd.
+- **Beschrijving:** Wie de app in het Engels gebruikt, ziet ook de ingrediënten, eenheden, tags en kookgerief met Engelse namen, en kan ze in het Engels zoeken. Ook de import (R-037) herkent Engelse ingrediëntnamen.
+- **Acceptatiecriteria:**
+  - [ ] Ingrediënten, eenheden, tags en kookgerief hebben een optionele Engelse naam (1–80 tekens) naast de Nederlandse en de Franse; de databank vereist minstens één naam per item. De migratie verliest geen gegevens en geen koppeling met recepten.
+  - [ ] Alle items van de startlijsten hebben een Engelse naam (minstens 150 ingrediënten, 25 eenheden en alle startlijst-tags en -kookgerief uit R-010, R-011 en R-024), bv. aardappel → potato, el → tbsp (volledige naam "tablespoon"), tl → tsp, teentje → clove, soep → soup, oven → oven, staafmixer → stick blender. Door de assistent ingevuld; een beheerder kan elke naam verbeteren (R-022).
+  - [ ] De naam wordt getoond in de taal van de lezer (detailpagina, formulier, suggesties, filters, boodschappenlijst, beheer). Ontbreekt die taal, dan de Nederlandse, anders de Franse, anders de Engelse.
+  - [ ] Door een gebruiker toegevoegde items hebben één naam in de taal van de gebruiker (R-018) of, bij tags en kookgerief, één naam voor alle talen (R-024); een beheerder vult andere talen aan, ook de Engelse, met dezelfde validatie.
+  - [ ] Zoeken (R-009, R-021) en de suggesties "Bedoelde u…" (R-019) gebruiken alle namen en synoniemen van een item in alle drie de talen, ongeacht de interfacetaal: "onion" vindt recepten met "ui" ook in het Nederlands, en "ui" vindt hetzelfde in het Engels.
+  - [ ] De controle "bestaat al" bij een nieuw ingrediënt, een nieuwe eenheid, tag of nieuw kookgerief (R-018, R-020, R-008, R-010, R-011) vergelijkt met de namen in alle drie de talen.
+  - [ ] Filteren op een tag of kookgerief werkt over talen heen (een Engelstalige gebruiker die "soup" kiest, ziet recepten met de tag soep).
+  - [ ] Het beheer van de databank (R-022) toont en bewaart de Engelse naam; samenvoegen van twee items houdt hun namen en synoniemen bij elkaar.
+  - [ ] Sorteren en alfabetische lijsten gebruiken de getoonde naam in de taal van de lezer.
+  - [ ] Alle nieuwe teksten staan in `nl.json`, `fr.json` en `en.json` met dezelfde sleutels.
+- **Buiten scope:** Automatisch vertalen van door gebruikers toegevoegde items, vertalen van recepttekst, Amerikaanse eenheden (cup, ounce) als eigen eenheid.
 
 ---
 
 ## Niet-functionele eisen
-- **Techniek:** React + TypeScript (PWA), Supabase (Postgres, aanmelden, bestandsopslag, rij-niveau-regels). Tests: Vitest (logica) en Playwright (interface). Toegestane Postgres-extensies voor R-019: pg_trgm, fuzzystrmatch en unaccent.
+- **Techniek:** React + TypeScript (PWA), Supabase (Postgres, aanmelden, bestandsopslag, rij-niveau-regels, en vanaf R-038 één Edge Function om een Facebook-pagina op te halen). Tests: Vitest (logica) en Playwright (interface). Toegestane Postgres-extensies voor R-019: pg_trgm, fuzzystrmatch en unaccent.
 - **Platform:** moderne mobiele browsers (iOS Safari en Android Chrome, laatste twee hoofdversies); ook bruikbaar op desktop.
 - **Distributie:** gehost als web-app; installeren via "Toevoegen aan beginscherm".
-- **Taal:** interface Nederlands en Frans (R-023); code, identifiers en commentaar Engels.
+- **Taal:** interface Nederlands, Frans en Engels (R-023, R-035); code, identifiers en commentaar Engels.
 - **Offline/online:** alleen online.
 - **Veiligheid:** geen geheime sleutels in de client; rechten via rij-niveau-regels in de databank; elke invoer wordt ook in de databank gevalideerd.
 - **Kernbeslissingen:** zie `CLAUDE.md`. Die wijzig je niet zonder overleg.
@@ -571,6 +693,14 @@ Door de eigenaar gekozen (2026-11-11, vierde ronde):
 - **Temperatuur (R-031):** keuze °C of °F in het profiel, bewaard op het toestel; de app zet temperaturen in de stappen en de opmerking om in de weergave.
 - **Opsplitsing:** het voorstel was R-029, R-030 en R-031; de assistent heeft het weekmenu in R-030, R-032 en R-033 gesplitst omdat één requirement te groot werd.
 
+Door de eigenaar gekozen (2026-11-15, vijfde ronde):
+- **Importeren (R-037, R-038):** een link én plakken: de app probeert de tekst via de link op te halen (eerst Facebook) en valt terug op een plakvak; uitlezen met vaste regels, AI later; het recept wordt meteen bewaard, en de volledige originele tekst blijft bewaard en op te vragen. Ontbrekende bereiding en tijden worden duidelijk getoond als "nog niet ingevuld" (R-039).
+- **Engels (R-035, R-040):** derde taal voor de interface én de namen van ingrediënten, eenheden, tags en kookgerief; de assistent vult de Engelse namen van de startlijsten in.
+- **Raster (R-036):** twee tegels naast elkaar; wat er behalve foto en titel op staat (sterren, totale tijd, auteur, hartje) kiest elke gebruiker zelf; standaard alleen foto en titel.
+- **Tabbladen (R-034):** Ingrediënten, Bereiding en Reviews naast elkaar op het recept.
+- **Opsplitsing:** Engels is gesplitst in R-035 (interface) en R-040 (databank) omdat één requirement te groot werd; R-039 staat vooraan in de bouwvolgorde omdat tabs, raster en import erop leunen.
+- **Aanpassing van CLAUDE.md:** taal (nl, fr, en) en de Edge Function voor het ophalen van de tekst.
+
 Standaardkeuzes die ik zelf invulde (niet apart besproken; pas aan als ze niet kloppen):
 - Aanmelden zonder wachtwoord via inloglink; code eenmalig, 7 dagen geldig; weergavenaam 2–40 tekens (R-002).
 - Tijd maximaal 4320 min; titel 1–100 tekens; foto's max 1280 px en 500 KB, JPEG-omzetting op het toestel (R-003, R-005, R-007).
@@ -584,6 +714,10 @@ Standaardkeuzes die ik zelf invulde (niet apart besproken; pas aan als ze niet k
 - Tags en kookgerief van gebruikers hebben één naam die in beide talen getoond wordt (R-024).
 - Een nieuw item heeft één naam (in de taal van de gebruiker); de beheerder vult de andere taal later aan (R-018, R-022).
 - Slider 0–240 minuten in stappen van 5, typen tot 4320 (R-029); weekmenu hoogstens 50 gerechten, boodschappenlijst hoogstens 100 eigen items (R-030, R-032); een recept hoogstens één keer in het menu (R-030); "gekocht" en "Heb ik al" zijn aparte toestanden en blijven bewaard (R-032); Belgische maat voor el en tl (R-033); temperatuur afgerond op een geheel getal (R-031).
+- Import: geen porties in de tekst geeft 1 portie; een recept zonder ingrediënten wordt niet bewaard; geplakte tekst hoogstens 10.000 tekens; hoogstens 20 ophaalpogingen per gebruiker per 24 uur; alleen Facebook-hosts; de originele tekst telt mee in de 2 MB-limiet en wordt niet in een variant gekopieerd; een importknop op het scherm "Nieuw" (R-037, R-038).
+- Tegels: de keuze wat erop staat wordt op het toestel bewaard, zoals de taalkeuze, niet in het account; standaard geen van de vier extra's (R-036).
+- Tabs: porties en omrekenen blijven boven de tabs; de gekozen tab staat in de URL (R-034).
+- Browsertaal "en" → Engels; Engelse namen die ontbreken vallen terug op de Nederlandse, dan de Franse (R-035, R-040).
 - Icoon: crème muts op tomaatrood, zelf getekend als SVG, zonder snor en zonder tekst (R-025).
 - Een formaat telt als eigenschap van de regel, niet als eigen ingrediënt; het blijft bij omrekenen gelijk (R-020).
 
@@ -597,6 +731,8 @@ Standaardkeuzes die ik zelf invulde (niet apart besproken; pas aan als ze niet k
 - Offline lezen van recent bekeken recepten.
 - Boodschappenlijst op basis van een recept.
 - Delen van een recept met iemand zonder account.
-- Meer talen dan Nederlands en Frans (bv. Engels); automatisch vertalen van recepttekst.
+- Meer talen dan Nederlands, Frans en Engels; automatisch vertalen van recepttekst.
+- Recepten uitlezen met AI (Claude) in plaats van vaste regels, als de regels van R-037 te vaak missen; dan is een geheime sleutel in de Edge Function nodig (nooit in de browser).
+- Recepten importeren van andere bronnen (Instagram, TikTok, YouTube, gewone websites) en de tekst uit Facebook halen als die achter "Minder weergeven" staat.
 - Het weekmenu delen met een gezinslid (R-030 is persoonlijk).
 - Omzetten tussen gewicht en volume met een dichtheid per ingrediënt (R-033 doet dat niet).

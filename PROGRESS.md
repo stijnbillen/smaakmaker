@@ -67,14 +67,26 @@ Nieuw project: er zijn geen requirements met status "Bestaand", dus er is geen f
 - [x] **T-033** — R-030: Weekmenu (afhankelijk van T-005, T-007, T-018)
 - [x] **T-034** — R-032: Boodschappenlijst (afhankelijk van T-032, T-033)
 
+## Fase 8 — Onvolledige recepten, tabbladen, raster, Engels en importeren
+
+- [ ] **T-035** — R-039: Onvolledige recepten (afhankelijk van T-005, T-006, T-030)
+- [ ] **T-036** — R-034: Tabbladen op het recept (afhankelijk van T-016, T-031, T-035)
+- [ ] **T-037** — R-036: Overzicht als raster (afhankelijk van T-017, T-029, T-035)
+- [ ] **T-038** — R-035: Engels als derde taal, interface (afhankelijk van T-018, T-023, T-036, T-037)
+- [ ] **T-039** — R-040: Engels als derde taal, namen in de databank (afhankelijk van T-024, T-025, T-038)
+- [ ] **T-040** — R-037: Recept inladen uit tekst (afhankelijk van T-021, T-035, T-039). De fixtures `tests/fixtures/import-minestrone.txt` en `import-onion-sauce.txt` staan er al; de tester wijzigt ze niet.
+- [ ] **T-041** — R-038: Recept inladen via een Facebook-link (afhankelijk van T-040). Eerste Edge Function van het project; test lokaal met `supabase functions serve` en een nagebootste pagina, nooit met echt Facebook.
+
 ---
 
 ## Buiten deze lijst
 - Geparkeerd: tags beheren door een beheerder, account verwijderen, vertalingen van door gebruikers toegevoegde tags en kookgerief.
-- Toekomst: donkere modus, offline lezen, boodschappenlijst, recept delen zonder account, meer talen, eenheden omzetten.
+- Toekomst: donkere modus, offline lezen, recept delen zonder account, meer dan drie talen, weekmenu delen, dichtheid per ingrediënt, recepten uitlezen met AI, importeren van andere bronnen.
 
 ## Notities
 - Architectuurkeuzes die tijdens een taak vallen, komen achteraf in `docs/beslissingen.md`.
 - Kernbeslissingen in `CLAUDE.md` wijzigt alleen de eigenaar.
 - T-008 (bron/opmerking) telt mee in de groottelimiet van T-013; T-013 komt daarom ná T-008.
 - Noem in een taakregel nooit een ander T-nummer binnen de haakjes na "afhankelijk van" voor iets anders dan een afhankelijkheid.
+- Tot T-038 bestaat `en.json` niet: taken T-035 t/m T-037 zetten hun teksten in `nl.json` en `fr.json`; T-038 maakt `en.json` en vertaalt alles wat er dan staat. Vanaf T-038 komen nieuwe teksten in alle drie de bestanden.
+- T-039 verandert de databank (kolom `name_en`), dus de migratie en de startlijsten moeten samen kloppen; de Engelse namen van de startlijsten vult de ontwikkelaar in.
