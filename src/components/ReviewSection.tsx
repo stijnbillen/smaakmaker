@@ -22,8 +22,18 @@ const LOAD_KEY = 'review-load';
 const SAVE_KEY = 'review-save';
 const DELETE_KEY = 'review-delete';
 
-export function ReviewSection({ recipeId }: { recipeId: string }) {
+interface Props {
+  recipeId: string;
+  /** Called after each successful load with the review count (the tab label shows it). */
+  onCountChange?: (count: number) => void;
+  /** The tab already names the panel, so the page can leave out the heading. */
+  showHeading?: boolean;
+}
+
+export function ReviewSection({ recipeId, onCountChange, showHeading = true }: Props) {
   useLanguage();
+  const countRef = useRef(onCountChange);
+  countRef.current = onCountChange;
   const { session, isAdmin } = useAuth();
   const { report, resolve } = useConnection();
   const userId = session?.user.id ?? null;
@@ -57,7 +67,8 @@ export function ReviewSection({ recipeId }: { recipeId: string }) {
     setLoadFailed(false);
     setReviews(list.reviews);
     setSummary(sum.summary);
-  }, [recipeId, report, resolve]);
+    countRef.current?.(sum.summary.count);
+  },[recipeId, report, resolve]);
 
   useEffect(() => {
     active.current = true;
@@ -126,7 +137,7 @@ export function ReviewSection({ recipeId }: { recipeId: string }) {
 
   return (
     <section className="recipe-section review-section">
-      <h2>{t('reviews.title')}</h2>
+      {showHeading && <h2>{t('reviews.title')}</h2>}
       {summary && (
         <p className="rating-summary" data-testid="rating-summary">
           {summary.avg === null

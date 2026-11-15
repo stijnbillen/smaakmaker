@@ -355,7 +355,7 @@ test.describe('French interface has no Dutch left (crit. 5)', () => {
     if (res.error) throw res.error;
     await signInViaStorage(page, user.session);
     await seedLanguage(page, 'fr');
-    await page.goto(`/recept/${row.id}`);
+    await page.goto(`/recept/${row.id}?tab=reviews`);
     await page.getByRole('button', { name: FR['reviews.delete'], exact: true }).click();
     await expect(page.getByText(FR['reviews.deleteQuestion'])).toBeVisible();
     await expectNoDutch(page, 'delete review dialog');
@@ -487,15 +487,22 @@ test.describe('user content stays as written (crit. 10)', () => {
     await page.goto('/');
     await expect(page.getByText(title).first()).toBeVisible();
 
+    // Ingredients tab (the default): ingredient, unit, source, note, author.
     await page.goto(`/recept/${row.id}`);
-    for (const text of ['Snij de ui', 'oma', 'Lekker', 'Heerlijk', 'Jan', 'aardappel', 'el']) {
+    for (const text of ['oma', 'Lekker', 'aardappel', 'el']) {
       await expect(page.getByText(text, { exact: false }).first(), text).toBeVisible();
     }
-    await expect(page.getByText('Snij de ui', { exact: true })).toBeVisible();
-    await expect(page.getByText('Heerlijk', { exact: true })).toBeVisible();
     await expect(page.getByText('Lekker', { exact: true })).toBeVisible();
-    // the author line holds more than the name, so no exact match here
-    await expect(page.getByText('Jan').first()).toBeVisible();
     await expect(page.locator('.ingredient-list')).toContainText('2 el aardappel');
+
+    // Steps tab (R-034).
+    await page.goto(`/recept/${row.id}?tab=bereiding`);
+    await expect(page.getByText('Snij de ui', { exact: true })).toBeVisible();
+
+    // Reviews tab (R-034).
+    await page.goto(`/recept/${row.id}?tab=reviews`);
+    await expect(page.getByText('Heerlijk', { exact: true })).toBeVisible();
+    // reviewer name only lives in the Reviews panel (hidden on the default tab)
+    await expect(page.getByText('Jan').first()).toBeVisible();
   });
 });

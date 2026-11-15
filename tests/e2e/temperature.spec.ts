@@ -46,7 +46,7 @@ test.describe('crit. 1: choice on Profile', () => {
       await fahrenheit(page, lang).click();
       await page.reload();
       await expect(fahrenheit(page, lang)).toHaveAttribute('aria-pressed', 'true');
-      await page.goto(`/recept/${row.id}`);
+      await page.goto(`/recept/${row.id}?tab=bereiding`);
       await expect(steps(page)).toContainText('356 °F');
     });
 
@@ -89,7 +89,7 @@ test.describe('crit. 2 and 4: conversion in steps and note', () => {
       note: 'Of 160°C hetelucht.\nTweede regel',
     });
     await signIn(page, 'nl', 'F');
-    await page.goto(`/recept/${row.id}`);
+    await page.goto(`/recept/${row.id}?tab=bereiding`);
     await expect(steps(page)).toContainText('Verwarm de oven voor op 356 °F.');
     await expect(note(page)).toContainText('Of 320 °F hetelucht.');
     const text = await note(page).evaluate((el) => (el as HTMLElement).innerText);
@@ -99,7 +99,7 @@ test.describe('crit. 2 and 4: conversion in steps and note', () => {
   test('default °C shows "180°C" exactly as written', async ({ page }) => {
     const row = await insertRecipe(user.client, { title: unique('Gelijk'), steps: ['Bak op 180°C.'] });
     await signIn(page);
-    await page.goto(`/recept/${row.id}`);
+    await page.goto(`/recept/${row.id}?tab=bereiding`);
     await expect(steps(page)).toContainText('Bak op 180°C.');
   });
 });
@@ -108,7 +108,7 @@ test.describe('crit. 6: only the display changes', () => {
   test('edit and variant show the original text; saving keeps the original in the database', async ({ page }) => {
     const row = await insertRecipe(user.client, { title: unique('Origineel'), steps: ['Bak op 180 °C.'], note: 'Of 180 °C hetelucht.' });
     await signIn(page, 'nl', 'F');
-    await page.goto(`/recept/${row.id}`);
+    await page.goto(`/recept/${row.id}?tab=bereiding`);
     await expect(steps(page)).toContainText('356 °F');
     await expect(note(page)).toContainText('356 °F');
 
@@ -142,7 +142,7 @@ test.describe('crit. 7: hostile text and many temperatures', () => {
     const raw = '<script>alert(1)</script> 180 °C & <b>x</b>';
     const row = await insertRecipe(user.client, { title: unique('Gevaar'), steps: [raw] });
     await signIn(page, 'nl', 'F');
-    await page.goto(`/recept/${row.id}`);
+    await page.goto(`/recept/${row.id}?tab=bereiding`);
     await expect(steps(page)).toHaveText('<script>alert(1)</script> 356 °F & <b>x</b>');
     await expect(steps(page).locator('b, script')).toHaveCount(0);
     expect(dialogs).toBe(0);
@@ -151,8 +151,8 @@ test.describe('crit. 7: hostile text and many temperatures', () => {
   test('a step with 50 temperatures shows 50 times °F and no °C', async ({ page }) => {
     const row = await insertRecipe(user.client, { title: unique('Vijftig'), steps: ['180 °C, '.repeat(50).trim()] });
     await signIn(page, 'nl', 'F');
-    await page.goto(`/recept/${row.id}`);
-    const text = (await steps(page).textContent()) ?? '';
+    await page.goto(`/recept/${row.id}?tab=bereiding`);
+    const text =(await steps(page).textContent()) ?? '';
     expect(text.match(/°F/g)).toHaveLength(50);
     expect(text).not.toContain('°C');
   });

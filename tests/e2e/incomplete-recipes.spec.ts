@@ -95,7 +95,7 @@ test.describe('crit. 4: the detail page says what is missing', () => {
   for (const lang of LANGS) {
     test(`${lang}: no steps, no times, no photo: all four texts, no "0 min", no side scroll`, async ({ page }) => {
       const row = await bare(unique('Leeg'));
-      await open(page, author, `/recept/${row.id}`, lang);
+      await open(page, author, `/recept/${row.id}?tab=bereiding`, lang);
       await expect(page.getByText(missing.steps(lang), { exact: true })).toBeVisible();
       await expect(page.getByText(missing.prep(lang), { exact: true })).toBeVisible();
       await expect(page.getByText(missing.total(lang), { exact: true })).toBeVisible();
@@ -156,7 +156,7 @@ test.describe('crit. 5: "Aanvullen" only for the author', () => {
   for (const lang of LANGS) {
     test(`${lang}: the author sees four, each at least 44 px high, and a tap opens the edit form`, async ({ page }) => {
       const row = await bare(unique('Aanvullen'));
-      await open(page, author, `/recept/${row.id}`, lang);
+      await open(page, author, `/recept/${row.id}?tab=bereiding`, lang);
       const actions = completeAction(page, lang);
       await expect(actions).toHaveCount(4);
       for (let i = 0; i < 4; i++) {
@@ -172,7 +172,7 @@ test.describe('crit. 5: "Aanvullen" only for the author', () => {
   test('another user and an administrator see the texts but no "Aanvullen"', async ({ page }) => {
     const row = await bare(unique('Niet van mij'));
     for (const user of [other, boss]) {
-      await open(page, user, `/recept/${row.id}`);
+      await open(page, user, `/recept/${row.id}?tab=bereiding`);
       await expect(page.getByText(missing.steps('nl'), { exact: true })).toBeVisible();
       await expect(page.getByText(missing.prep('nl'), { exact: true })).toBeVisible();
       await expect(page.getByText(missing.total('nl'), { exact: true })).toBeVisible();
@@ -214,6 +214,7 @@ test.describe('crit. 8: a variant of an incomplete recipe is incomplete too', ()
     await saveButton(page).click();
     await expect(page).toHaveURL(/\/recept\/[0-9a-f-]{36}$/);
     expect(page.url()).not.toContain(src.id);
+    await page.getByRole('tab', { name: text('recipe.steps'), exact: true }).click();
     await expect(page.getByText(missing.steps('nl'), { exact: true })).toBeVisible();
     await expect(page.getByText(missing.prep('nl'), { exact: true })).toBeVisible();
     await expect(page.getByText(missing.total('nl'), { exact: true })).toBeVisible();

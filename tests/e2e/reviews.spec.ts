@@ -71,7 +71,7 @@ test.describe('crit. 1 and 2: form validation', () => {
     page.on('request', (r) => {
       if (isReviewRequest(r)) writes.push(r.url());
     });
-    await page.goto('/recept/' + id);
+    await page.goto('/recept/' + id + '?tab=reviews');
     await saveBtn(page).click();
     const group = page.getByRole('group', { name: nl['reviews.rating'], exact: true });
     await expect(group).toContainText('Kies een score.');
@@ -93,7 +93,7 @@ test.describe('crit. 1 and 2: form validation', () => {
     page.on('request', (r) => {
       if (isReviewRequest(r)) writes.push(r.url());
     });
-    await page.goto('/recept/' + id);
+    await page.goto('/recept/' + id + '?tab=reviews');
     await star(page, 4).check();
     await bodyField(page).fill('x'.repeat(501));
     await expect(bodyField(page)).not.toHaveAttribute('maxlength', /.*/);
@@ -105,7 +105,7 @@ test.describe('crit. 1 and 2: form validation', () => {
 
   test('stars are a fieldset with legend "Score", radios of at least 44 x 44 px, arrow keys work', async ({ page }) => {
     const id = await recipeWith(unique('Sterren'));
-    await page.goto('/recept/' + id);
+    await page.goto('/recept/' + id + '?tab=reviews');
     const group = page.getByRole('group', { name: nl['reviews.rating'], exact: true });
     await expect(group).toBeVisible();
     expect(await group.evaluate((el) => el.tagName.toLowerCase())).toBe('fieldset');
@@ -128,7 +128,7 @@ test.describe('crit. 1 and 2: form validation', () => {
 
   test('the text field has the visible label "Tekst (optioneel)"', async ({ page }) => {
     const id = await recipeWith(unique('Label'));
-    await page.goto('/recept/' + id);
+    await page.goto('/recept/' + id + '?tab=reviews');
     await expect(page.getByText(nl['reviews.body'], { exact: true })).toBeVisible();
     await expect(bodyField(page)).toBeVisible();
   });
@@ -139,14 +139,14 @@ test.describe('crit. 3 and 4: one review, summary updates', () => {
 
   test('no reviews: "Nog geen reviews" and no number', async ({ page }) => {
     const id = await recipeWith(unique('Leeg'));
-    await page.goto('/recept/' + id);
+    await page.goto('/recept/' + id + '?tab=reviews');
     await expect(summary(page)).toContainText(nl['reviews.none']);
     await expect(summary(page)).not.toContainText(/\d,\d/);
   });
 
   test('saving a review replaces the form with the own review and updates the summary without reload', async ({ page }) => {
     const id = await recipeWith(unique('Eerste'));
-    await page.goto('/recept/' + id);
+    await page.goto('/recept/' + id + '?tab=reviews');
     await page.evaluate(() => ((window as unknown as { __noReload: boolean }).__noReload = true));
     await star(page, 4).check();
     await bodyField(page).fill('Lekker!');
@@ -165,7 +165,7 @@ test.describe('crit. 3 and 4: one review, summary updates', () => {
       { user: u2, rating: 4 },
       { user: admin, rating: 5 },
     ]);
-    await page.goto('/recept/' + id);
+    await page.goto('/recept/' + id + '?tab=reviews');
     await expect(summary(page)).toContainText('4,3');
     await expect(summary(page)).toContainText('3 reviews');
   });
@@ -175,7 +175,7 @@ test.describe('crit. 3 and 4: one review, summary updates', () => {
       { user: u2, rating: 2, body: 'Andere', createdAt: '2026-03-01T10:00:00Z' },
       { user: u1, rating: 2, body: 'Oud', createdAt: '2026-02-01T10:00:00Z' },
     ]);
-    await page.goto('/recept/' + id);
+    await page.goto('/recept/' + id + '?tab=reviews');
     await page.getByRole('button', { name: nl['reviews.edit'], exact: true }).click();
     await star(page, 5).check();
     await bodyField(page).fill('Nieuw');
@@ -191,7 +191,7 @@ test.describe('crit. 3 and 4: one review, summary updates', () => {
 
   test('delete asks for confirmation, then the form returns and the summary resets', async ({ page }) => {
     const id = await recipeWith(unique('Verwijder'), [{ user: u1, rating: 3, body: 'Weg ermee' }]);
-    await page.goto('/recept/' + id);
+    await page.goto('/recept/' + id + '?tab=reviews');
     await page.getByRole('button', { name: nl['reviews.delete'], exact: true }).click();
     await expect(page.getByText('Deze review verwijderen?')).toBeVisible();
     await page.getByRole('alertdialog').getByRole('button', { name: nl['reviews.delete'], exact: true }).click();
@@ -201,7 +201,7 @@ test.describe('crit. 3 and 4: one review, summary updates', () => {
 
   test('a 23505 from the database shows "Je hebt dit recept al beoordeeld." and reloads the list', async ({ page }) => {
     const id = await recipeWith(unique('Dubbel'));
-    await page.goto('/recept/' + id);
+    await page.goto('/recept/' + id + '?tab=reviews');
     // Wait until the list has loaded (empty-state form visible) before the review appears behind the page's back.
     await expect(saveBtn(page)).toBeVisible();
     await expect(summary(page)).toContainText(nl['reviews.none']);
@@ -216,7 +216,7 @@ test.describe('crit. 3 and 4: one review, summary updates', () => {
 
   test('connection error keeps the input and offers "Opnieuw proberen"', async ({ page }) => {
     const id = await recipeWith(unique('Offline'));
-    await page.goto('/recept/' + id);
+    await page.goto('/recept/' + id + '?tab=reviews');
     await star(page, 4).check();
     await bodyField(page).fill('Blijft staan');
     await page.route(supabaseRoutePattern(), (r) => r.abort());
@@ -236,7 +236,7 @@ test.describe('crit. 6 and 7: list and rights', () => {
       { user: u2, rating: 4, body: 'Tweede tekst', createdAt: '2026-11-02T09:00:00Z' },
       { user: admin, rating: 5, body: 'Derde tekst', createdAt: '2026-11-02T10:00:00Z' },
     ]);
-    await page.goto('/recept/' + id);
+    await page.goto('/recept/' + id + '?tab=reviews');
     const items = page.getByTestId('review-item');
     await expect(items).toHaveCount(3);
     const texts = await items.allInnerTexts();
@@ -251,7 +251,7 @@ test.describe('crit. 6 and 7: list and rights', () => {
   test('another user sees no buttons on a review; the administrator sees only "Verwijderen"', async ({ page, browser }) => {
     const id = await recipeWith(unique('Rechten'), [{ user: u1, rating: 3, body: 'Van een' }]);
     await signInViaStorage(page, u2.session);
-    await page.goto('/recept/' + id);
+    await page.goto('/recept/' + id + '?tab=reviews');
     const item = page.getByTestId('review-item');
     await expect(item).toContainText('Van een');
     await expect(item.getByRole('button')).toHaveCount(0);
@@ -259,7 +259,7 @@ test.describe('crit. 6 and 7: list and rights', () => {
     const ctx = await browser.newContext({ viewport: { width: 360, height: 640 } });
     const adminPage = await ctx.newPage();
     await signInViaStorage(adminPage, admin.session);
-    await adminPage.goto('/recept/' + id);
+    await adminPage.goto('/recept/' + id + '?tab=reviews');
     const adminItem = adminPage.getByTestId('review-item');
     await expect(adminItem.getByRole('button', { name: nl['reviews.delete'], exact: true })).toBeVisible();
     await expect(adminItem.getByRole('button', { name: nl['reviews.edit'], exact: true })).toHaveCount(0);
@@ -276,7 +276,7 @@ test.describe('crit. 6 and 7: list and rights', () => {
         await route.continue();
       }
     });
-    await page.goto('/recept/' + id);
+    await page.goto('/recept/' + id + '?tab=reviews');
     await page.getByRole('button', { name: nl['reviews.delete'], exact: true }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: nl['reviews.delete'], exact: true }).click();
     await expect(page.getByText('Verwijderen mislukt.')).toBeVisible();
@@ -357,7 +357,7 @@ test.describe('crit. 5: overview', () => {
 test('long review text does not scroll horizontally at 360 px (layout)', async ({ page }) => {
   await signInViaStorage(page, u1.session);
   const id = await recipeWith(unique('Lang'), [{ user: u2, rating: 4, body: 'Superlang'.repeat(50) }]);
-  await page.goto('/recept/' + id);
+  await page.goto('/recept/' + id + '?tab=reviews');
   await expect(page.getByTestId('review-item')).toBeVisible();
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scrollWidth).toBeLessThanOrEqual(360);

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AuthorLine } from '../components/AuthorLine';
 import { useAuth } from '../components/AuthProvider';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { FavoriteButton } from '../components/FavoriteButton';
 import { MissingInfo } from '../components/MissingInfo';
 import { RecipePhotoPlaceholder } from '../components/RecipePhotoPlaceholder';
+import { RecipeTabs } from '../components/RecipeTabs';
 import { ReviewSection } from '../components/ReviewSection';
 import { ServingsStepper } from '../components/ServingsStepper';
 import { WeekMenuButton } from '../components/WeekMenuButton';
@@ -14,6 +15,7 @@ import { t, useLanguage } from '../i18n/t';
 import { canDelete, canEdit } from '../lib/permissions';
 import { formatDuration } from '../lib/format';
 import { ingredientLine, sourceLink } from '../lib/recipe';
+import { parseRecipeTab, type RecipeTab } from '../lib/recipeTab';
 import { signedUrls } from '../lib/photos';
 import { convertTemperatures } from '../lib/temperature';
 import { useTemperatureUnit } from '../lib/temperatureUnit';
@@ -36,6 +38,20 @@ export function RecipeDetailPage() {
   const [chosenState, setChosenState] = useState<{ id: string; value: number } | null>(null);
   const chosen = chosenState;
   const setChosen = (value: number) => setChosenState({ id: state.status === 'ready' ? state.recipe.id : id, value });
+  // Review count for the tab label, tied to the recipe id like `chosenState`; the loaded recipe gives the start value.
+  const [countState, setCountState] = useState<{ id: string; value: number } | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  // An unknown value is not rewritten in the URL; the page just shows the first tab.
+  const tab = parseRecipeTab(searchParams.get('tab'));
+  const selectTab = (next: RecipeTab) =>
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev);
+        params.set('tab', next);
+        return params;
+      },
+      { replace: true },
+    );
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
@@ -157,6 +173,7 @@ export function RecipeDetailPage() {
   const desired = stored !== null && chosen?.id === recipe.id ? chosen.value : (stored ?? 1);
 
   const sourceLine = variantSourceLine(recipe.variantOf, recipe.familyId, recipe.id, recipe.sourceTitle);
+  const reviewCount = countState?.id === recipe.id ? countState.value : recipe.reviewCount;
   const view = family ? familyView(family, recipe.id) : null;
 
   return (
@@ -240,6 +257,53 @@ export function RecipeDetailPage() {
           </dd>
         </dl>
       )}
+      {stored !== null && (
+        <div className="recipe-servings">
+          <ServingsStepper value={desired} onChange={setChosen} />
+          {desired !== stored && <p className="servings-note">{t('servings.original').replace('{n}', String(stored))}</p>}
+        </div>
+      )}
+
+      <RecipeTabs
+        selected={tab}
+        onSelect={selectTab}
+        ariaLabel={t('recipe.tabs')}
+        labels={{
+          ingredienten: t('recipe.ingredients'),
+          bereiding: t('recipe.steps'),
+          reviews: t('recipe.tabReviews').replace('{n}', String(reviewCount)),
+        }}
+        panels={{
+          ingredienten: (
+            <ul className="ingredient-list">
+              {recipe.ingredients.map((ing, i) => {
+                // The names come from the items (current, in the interface language); the stored text is the fallback.
+                const item = ing.ingredient_id ? recipe.catalog?.get(ing.ingredient_id) : undefined;
+                const unitItem = ing.unit_id ? recipe.catalog?.get(ing.unit_id) : undefined;
+                const [from, to] = stored === null ? [1, 1] : [stored, desired];
+                return <li key={i}>{ingredientLine(ing, from, to, item, lang, unitItem)}</li>;
+              })}
+            </ul>
+          ),
+          bereiding:
+            recipe.steps.length > 0 ? (
+              <ol className="step-list">
+                {(shown?.steps ?? recipe.steps).map((step, i) => (
+                  <li key={i}>{step}</li>
+                ))}
+              </ol>
+            ) : (
+              <MissingInfo text={t('recipe.stepsMissing')} editTo={editTo} />
+            ),
+          reviews: (
+            <ReviewSection
+              recipeId={recipe.id}
+              showHeading={false}
+              onCountChange={(value) => setCountState({ id: recipe.id, value })}
+            />
+          ),
+        }}
+      />
 
       {recipe.dishTags.length > 0 && (
         <section className="recipe-section">
@@ -274,36 +338,6 @@ export function RecipeDetailPage() {
         </section>
       )}
 
-      {recipe.ingredients.length > 0 && (
-        <section className="recipe-section">
-          <h2>{t('recipe.ingredients')}</h2>
-          {stored !== null && <ServingsStepper value={desired} onChange={setChosen} />}
-          {stored !== null && desired !== stored && (
-            <p className="servings-note">{t('servings.original').replace('{n}', String(stored))}</p>
-          )}
-          <ul className="ingredient-list">
-            {recipe.ingredients.map((ing, i) => {
-              // The names come from the items (current, in the interface language); the stored text is the fallback.
-              const item = ing.ingredient_id ? recipe.catalog?.get(ing.ingredient_id) : undefined;
-              const unitItem = ing.unit_id ? recipe.catalog?.get(ing.unit_id) : undefined;
-              const [from, to] = stored === null ? [1, 1] : [stored, desired];
-              return <li key={i}>{ingredientLine(ing, from, to, item, lang, unitItem)}</li>;
-            })}
-          </ul>
-        </section>
-      )}
-      <section className="recipe-section">
-        <h2>{t('recipe.steps')}</h2>
-        {recipe.steps.length > 0 ? (
-          <ol className="step-list">
-            {(shown?.steps ?? recipe.steps).map((step, i) => (
-              <li key={i}>{step}</li>
-            ))}
-          </ol>
-        ) : (
-          <MissingInfo text={t('recipe.stepsMissing')} editTo={editTo} />
-        )}
-      </section>
       {recipe.note && (
         <section className="recipe-section">
           <h2>{t('recipe.note')}</h2>
@@ -344,8 +378,6 @@ export function RecipeDetailPage() {
           </ul>
         </details>
       )}
-
-      <ReviewSection recipeId={recipe.id} />
 
       {deleteFailed && (
         <p role="alert" className="field-error">

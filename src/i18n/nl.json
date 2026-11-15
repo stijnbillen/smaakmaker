@@ -193,6 +193,8 @@
   "recipe.backToList": "Terug naar overzicht",
   "recipe.ingredients": "Ingrediënten",
   "recipe.steps": "Bereiding",
+  "recipe.tabs": "Onderdelen van het recept",
+  "recipe.tabReviews": "Reviews ({n})",
   "recipe.loadFailed": "Recept laden mislukt.",
   "reviews.title": "Reviews",
   "reviews.none": "Nog geen reviews",

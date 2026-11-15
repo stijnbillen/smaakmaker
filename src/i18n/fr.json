@@ -193,6 +193,8 @@
   "recipe.backToList": "Retour à l'aperçu",
   "recipe.ingredients": "Ingrédients",
   "recipe.steps": "Préparation",
+  "recipe.tabs": "Parties de la recette",
+  "recipe.tabReviews": "Avis ({n})",
   "recipe.loadFailed": "Échec du chargement de la recette.",
   "reviews.title": "Avis",
   "reviews.none": "Pas encore d'avis",

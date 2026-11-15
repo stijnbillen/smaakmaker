@@ -1498,6 +1498,36 @@ textarea[aria-invalid='true'] {
   border-bottom-color: var(--color-accent);
 }
 
+/* Recipe tabs (R-034): three equal columns, one row at 360 px. nowrap so a too-long label fails the width test instead of wrapping silently. */
+.recipe-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: var(--space-3) 0 var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.recipe-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  margin: 0;
+  padding: 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+}
+
+.recipe-tab[aria-selected='true'] {
+  color: var(--color-text-accent);
+  border-bottom-color: var(--color-accent);
+}
+
 .week-menu-list {
   display: grid;
   gap: var(--space-3);

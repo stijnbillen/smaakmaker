@@ -23,7 +23,8 @@ test.beforeEach(async ({ page }) => {
 // Reads the page text only after the async review section finished loading, so both reads are comparable.
 async function stableMainText(page: Page): Promise<string> {
   await expect(page.getByText('Reviews laden…')).toHaveCount(0);
-  await expect(page.getByText('Nog geen reviews')).toBeVisible();
+  // T-036: the reviews panel is hidden unless chosen, but it stays mounted.
+  await expect(page.getByText('Nog geen reviews')).toHaveCount(1);
   return page.getByRole('main').innerText();
 }
 

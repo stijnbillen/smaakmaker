@@ -141,6 +141,8 @@ export interface RecipeRecord extends Omit<RecipeRow, 'prep_minutes' | 'total_mi
   /** Whether the signed-in user marked this recipe as a favourite, as the database said at load time. */
   isFavorite: boolean;
   inWeekMenu: boolean;
+  /** Number of reviews at load time; the label of the reviews tab starts from it. */
+  reviewCount: number;
   /** Title of the source, as it is now; null without a (remaining) source. */
   sourceTitle: string | null;
   /** The catalogue items the ingredient lines point to, by id (R-020). Missing when they could not be loaded. */
