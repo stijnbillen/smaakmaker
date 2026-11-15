@@ -642,3 +642,4 @@
 - 2026-11-15 20:28 T-037 ontwikkelaar: KLAAR
 - 2026-11-15 20:44 T-037 build: mislukt
 - 2026-11-15 20:44 T-037 stop: build of tests falen na 3 pogingen
+- 2026-11-15 20:44 - loop: geen taak meer
