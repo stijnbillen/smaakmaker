@@ -623,3 +623,12 @@
 - 2026-11-15 15:23 T-037 analist: VRAAG: Blijven het label "Variant", "4 van 5" bij zoeken en het kookgerief op de tegel staan, of toont die alleen foto, titel en de vier gekozen extra's?
 - 2026-11-15 15:23 T-037 stop: VRAAG: Blijven het label "Variant", "4 van 5" bij zoeken en het kookgerief op de tegel staan, of toont die alleen foto, titel en de vier gekozen extra's?
 - 2026-11-15 15:23 - loop: geen taak meer
+- 2026-11-15 19:11 T-036 ontwikkelaar: KLAAR
+- 2026-11-15 19:13 T-036 build: mislukt
+- 2026-11-15 19:15 T-036 ontwikkelaar: KLAAR
+- 2026-11-15 19:16 T-036 build: mislukt
+- 2026-11-15 19:26 T-036 ontwikkelaar: KLAAR
+- 2026-11-15 19:41 T-036 build: geslaagd
+- 2026-11-15 19:42 T-036 reviewer: GOEDGEKEURD
+- 2026-11-15 19:43 T-036 build: mislukt
+- 2026-11-15 19:43 T-036 stop: eindcontrole faalt

@@ -70,7 +70,7 @@ Nieuw project: er zijn geen requirements met status "Bestaand", dus er is geen f
 ## Fase 8 — Onvolledige recepten, tabbladen, raster, Engels en importeren
 
 - [x] **T-035** — R-039: Onvolledige recepten (afhankelijk van T-005, T-006, T-030)
-- [!] **T-036** — R-034: Tabbladen op het recept (afhankelijk van T-016, T-031, T-035) — reden: build of tests falen na 3 pogingen
+- [!] **T-036** — R-034: Tabbladen op het recept (afhankelijk van T-016, T-031, T-035) — reden: eindcontrole faalt
 - [!] **T-037** — R-036: Overzicht als raster (afhankelijk van T-017, T-029, T-035) — reden: VRAAG: Blijven het label "Variant", "4 van 5" bij zoeken en het kookgerief op de tegel staan, of toont die alleen foto, titel en de vier gekozen extra's?
 - [ ] **T-038** — R-035: Engels als derde taal, interface (afhankelijk van T-018, T-023, T-036, T-037)
 - [ ] **T-039** — R-040: Engels als derde taal, namen in de databank (afhankelijk van T-024, T-025, T-038)
