@@ -1,4 +1,5 @@
-import { displayName, type CatalogLang } from './catalog';
+import type { Language } from '../i18n/language';
+import { catalogLang, displayName } from './catalog';
 import type { CatalogKind } from './catalogAdminLogic';
 import { supabase } from './supabase';
 import type { UnitMeasure } from './unitMeasure';
@@ -34,8 +35,8 @@ interface RawRow {
   factor: number | string | null;
 }
 
-export async function listCatalog(kind: CatalogKind, term: string, lang: CatalogLang): Promise<AdminResult<AdminCatalogRow[]>> {
-  const { data, error, status } = await supabase.rpc('admin_list_catalog', { p_kind: kind, p_term: term, p_lang: lang });
+export async function listCatalog(kind: CatalogKind, term: string, lang: Language): Promise<AdminResult<AdminCatalogRow[]>> {
+  const { data, error, status } = await supabase.rpc('admin_list_catalog', { p_kind: kind, p_term: term, p_lang: catalogLang(lang) });
   if (error || !data) return { data: null, error, status };
   const rows = (data as RawRow[]).map((r) => ({
     id: r.id,
@@ -81,7 +82,7 @@ export async function deleteCatalogItem(kind: CatalogKind, id: string): Promise<
 }
 
 /** Name of another item for the "already exists" message; the id comes from the database error. */
-export async function fetchItemName(kind: CatalogKind, id: string, lang: CatalogLang): Promise<string> {
+export async function fetchItemName(kind: CatalogKind, id: string, lang: Language): Promise<string> {
   const { data } = await supabase
     .from(kind === 'ingredient' ? 'ingredients' : 'units')
     .select('name_nl, name_fr')

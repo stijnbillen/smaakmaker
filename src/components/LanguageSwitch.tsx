@@ -2,12 +2,13 @@ import { useId } from 'react';
 import { setLanguage, type Language } from '../i18n/language';
 import { t, useLanguage } from '../i18n/t';
 
-const LANGUAGES: { code: Language; label: 'language.nl' | 'language.fr' }[] = [
+const LANGUAGES: { code: Language; label: 'language.nl' | 'language.fr' | 'language.en' }[] = [
   { code: 'nl', label: 'language.nl' },
   { code: 'fr', label: 'language.fr' },
+  { code: 'en', label: 'language.en' },
 ];
 
-/** Two toggle buttons; each language is named in its own language, whatever the interface language is. */
+/** Three toggle buttons; each language is named in its own language, whatever the interface language is. */
 export function LanguageSwitch() {
   const current = useLanguage();
   const labelId = useId();

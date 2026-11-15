@@ -1,12 +1,13 @@
-// Builds the Supabase auth mail templates from the email.* texts in src/i18n/nl.json and fr.json,
+// Builds the Supabase auth mail templates from the email.* texts in src/i18n/nl.json, fr.json and en.json,
 // so that all visible texts have one source. Run: node scripts/make-email-templates.mjs
-// The mail holds a full Dutch block and then a full French block (each with link and code), and the
-// subject lines in supabase/config.toml become "{nl} / {fr}". Only those two lines of config.toml change.
+// The mail holds a full Dutch, French and English block (each with link and code), in that order, and the
+// subject lines in supabase/config.toml become "{nl} / {fr} / {en}". Only those two lines of config.toml change.
 // The output is committed; tests/unit/email-templates.test.ts keeps it in sync with the text files.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const nl = JSON.parse(readFileSync('src/i18n/nl.json', 'utf8'));
 const fr = JSON.parse(readFileSync('src/i18n/fr.json', 'utf8'));
+const en = JSON.parse(readFileSync('src/i18n/en.json', 'utf8'));
 
 // Same escaping the test expects: & < > " (apostrophes stay as they are).
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -20,8 +21,8 @@ const block = (texts) => `<h1 style="font-family:Georgia,'Times New Roman',serif
     <p style="font-size:32px;font-weight:600;letter-spacing:6px;margin:8px 0 24px;">{{ .Token }}</p>
     <p style="color:#6b5648;font-size:14px;">${esc(texts['email.ignore'])}</p>`;
 
-// T-027 / R-027: the template follows user_metadata.lang (set by the invitation): "fr" gives the French block,
-// "nl" the Dutch block, anything else (existing users without a language) the bilingual mail, Dutch first.
+// T-027 / R-027: the template follows user_metadata.lang (set by the invitation): "fr", "nl" or "en" gives only
+// that block, anything else (existing users without a language) the three-language mail: Dutch, French, English.
 const html = `<!doctype html>
 <html lang="nl">
   <body style="margin:0;padding:24px;background:#fbf5ea;color:#2b1d14;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.45;">
@@ -31,11 +32,19 @@ const html = `<!doctype html>
     </div>
     {{ else if eq .Data.lang "nl" }}
     ${block(nl)}
+    {{ else if eq .Data.lang "en" }}
+    <div lang="en">
+    ${block(en)}
+    </div>
     {{ else }}
     ${block(nl)}
     <hr style="border:0;border-top:1px solid #d9ccb6;margin:32px 0;">
     <div lang="fr">
     ${block(fr)}
+    </div>
+    <hr style="border:0;border-top:1px solid #d9ccb6;margin:32px 0;">
+    <div lang="en">
+    ${block(en)}
     </div>
     {{ end }}
   </body>
@@ -49,7 +58,7 @@ for (const name of ['confirmation', 'magic_link']) {
 }
 
 // Subject lines in config.toml: rewrite only the two `subject = ` lines below the two templates.
-const subject = `${nl['email.subject']} / ${fr['email.subject']}`;
+const subject = `${nl['email.subject']} / ${fr['email.subject']} / ${en['email.subject']}`;
 const toml = readFileSync('supabase/config.toml', 'utf8');
 const updated = toml.replace(
   /(\[auth\.email\.template\.(?:confirmation|magic_link)\]\r?\n)subject = "[^"]*"/g,

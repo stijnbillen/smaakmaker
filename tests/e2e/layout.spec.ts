@@ -96,7 +96,8 @@ async function expectNoClippedText(page: Page) {
   expect(clipped, 'clipped button or link text').toEqual([]);
 }
 
-for (const lang of ['nl', 'fr'] as const) {
+// R-035 crit. 8: the round over every screen runs in all three languages.
+for (const lang of ['nl', 'fr', 'en'] as const) {
 for (const route of routes) {
   test.describe(`scherm ${route.name} [${lang}]` /* no route.path: it changes after beforeAll (prepareRoutes) */, () => {
     test.beforeEach(async ({ page }) => {
@@ -123,6 +124,22 @@ for (const route of routes) {
       await page.waitForLoadState('networkidle');
       await expectTapTargets(page);
     });
+
+    // R-035 crit. 8: the language choice with three buttons stays inside 360 px, whole text visible.
+    if (route.name === 'aanmelden' || route.name === 'profiel') {
+      test('the three language buttons sit inside 360 px', async ({ page }) => {
+        await page.goto(route.path);
+        await page.waitForLoadState('networkidle');
+        const buttons = page.getByRole('group').filter({ has: page.locator('button[lang]') }).locator('button[lang]');
+        await expect(buttons).toHaveCount(3);
+        for (const button of await buttons.all()) {
+          const box = await button.boundingBox();
+          expect(box, 'language button has a box').not.toBeNull();
+          expect(box!.x, 'left edge').toBeGreaterThanOrEqual(0);
+          expect(box!.x + box!.width, 'right edge').toBeLessThanOrEqual(VIEWPORT_WIDTH);
+        }
+      });
+    }
 
     test('connection error state: no horizontal scroll, retry button big enough (crit. 4, 5, 6)', async ({ page }) => {
       await page.route(supabaseRoutePattern(), (r) => r.abort());

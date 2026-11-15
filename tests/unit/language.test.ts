@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import frJson from '../../src/i18n/fr.json';
+import enJson from '../../src/i18n/en.json';
 import nlJson from '../../src/i18n/nl.json';
 import {
   detectLanguage,
@@ -11,13 +12,15 @@ import {
   subscribe,
 } from '../../src/i18n/language';
 import { format, t } from '../../src/i18n/t';
-import { RETIRED_BROWSER_GB, RETIRED_BROWSER_US, RETIRED_LANG } from '../helpers/retired-lang';
 
-// T-018 / R-023 crit. 2, 3 and 4, changed by T-022 / R-026 crit. 2: the second language is French.
+// T-018 / R-023 crit. 2, 3 and 4, changed by T-022 / R-026 and T-038 / R-035 crit. 2 and 3: Dutch, French and English.
+// "de" is a language the app never had: as a saved value or browser language it falls back.
+const UNKNOWN_LANG = 'de';
 // The module state is shared between test files (vitest isolate:false), so every test ends with the language back on Dutch.
 
 const nl = nlJson as Record<string, string>;
 const fr = frJson as Record<string, string>;
+const en = enJson as Record<string, string>;
 const KEY = 'smaakmaker.lang';
 
 function fakeStorage(initial: Record<string, string> = {}) {
@@ -46,16 +49,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('detectLanguage (R-026 crit. 2: browser language starting with "fr" -> French, else Dutch)', () => {
+describe('detectLanguage (R-035 crit. 3: browser language starting with "fr" -> French, "en" -> English, else Dutch)', () => {
   it.each([
     [['fr-BE'], 'fr'],
     [['FR'], 'fr'],
     [['fr'], 'fr'],
+    [['en-GB'], 'en'],
+    [['EN'], 'en'],
+    [['en-US'], 'en'],
     [['nl-BE'], 'nl'],
     [['nl'], 'nl'],
-    [[RETIRED_BROWSER_US], 'nl'],
     [['de'], 'nl'],
     [['nl-BE', 'fr-BE'], 'nl'], // only the first language counts
+    [['nl-BE', 'en-GB'], 'nl'],
+    [['en-GB', 'fr-BE'], 'en'],
     [[], 'nl'],
   ])('%j -> %s', (languages, expected) => {
     expect(detectLanguage(languages as string[])).toBe(expected);
@@ -77,8 +84,27 @@ describe('loadLanguage (R-026 crit. 2)', () => {
     expect(loadLanguage()).toBe('fr');
     browser('nl-BE');
     expect(loadLanguage()).toBe('nl');
-    browser(RETIRED_BROWSER_GB);
+    browser('en-GB');
+    expect(loadLanguage()).toBe('en');
+    browser(UNKNOWN_LANG);
     expect(loadLanguage()).toBe('nl');
+  });
+
+  // R-035 crit. 3: a choice "en" saved before R-026 retired it counts again.
+  it('uses a saved "en", also against a French or Dutch browser', () => {
+    vi.stubGlobal('localStorage', fakeStorage({ [KEY]: 'en' }));
+    browser('fr-BE');
+    expect(loadLanguage()).toBe('en');
+    browser('nl-BE');
+    expect(loadLanguage()).toBe('en');
+  });
+
+  it.each(['EN', ' en', UNKNOWN_LANG, ''])('ignores the saved value %j and follows the browser language', (bad) => {
+    vi.stubGlobal('localStorage', fakeStorage({ [KEY]: bad }));
+    browser('fr-BE');
+    expect(loadLanguage()).toBe('fr');
+    browser('en-GB');
+    expect(loadLanguage()).toBe('en');
   });
 
   it('falls back to navigator.language when navigator.languages is missing', () => {
@@ -88,13 +114,13 @@ describe('loadLanguage (R-026 crit. 2)', () => {
     expect(loadLanguage()).toBe('nl');
   });
 
-  // The old choice from before T-022 must not break anything: it counts as "no choice".
-  it('treats a retired saved choice as "no choice" and does not throw', () => {
-    vi.stubGlobal('localStorage', fakeStorage({ [KEY]: RETIRED_LANG }));
+  // An unknown saved value must not break anything: it counts as "no choice".
+  it('treats an unknown saved choice as "no choice" and does not throw', () => {
+    vi.stubGlobal('localStorage', fakeStorage({ [KEY]: UNKNOWN_LANG }));
     browser('fr-FR');
     expect(() => loadLanguage()).not.toThrow();
     expect(loadLanguage()).toBe('fr');
-    browser(RETIRED_BROWSER_GB);
+    browser(UNKNOWN_LANG);
     expect(loadLanguage()).toBe('nl');
   });
 
@@ -106,8 +132,8 @@ describe('loadLanguage (R-026 crit. 2)', () => {
     expect(loadLanguage()).toBe('nl');
   });
 
-  it('initLanguage with a retired saved choice follows the browser and leaves <html lang> valid', () => {
-    vi.stubGlobal('localStorage', fakeStorage({ [KEY]: RETIRED_LANG }));
+  it('initLanguage with an unknown saved choice follows the browser and leaves <html lang> valid', () => {
+    vi.stubGlobal('localStorage', fakeStorage({ [KEY]: UNKNOWN_LANG }));
     browser('fr-BE');
     initLanguage();
     expect(getLanguage()).toBe('fr');
@@ -116,9 +142,11 @@ describe('loadLanguage (R-026 crit. 2)', () => {
 });
 
 describe('setLanguage (crit. 2 and 4)', () => {
-  it('saves nl or fr under smaakmaker.lang', () => {
+  it('saves nl, fr or en under smaakmaker.lang', () => {
     const store = fakeStorage();
     vi.stubGlobal('localStorage', store);
+    setLanguage('en');
+    expect(store.data.get(KEY)).toBe('en');
     setLanguage('fr');
     expect(store.data.get(KEY)).toBe('fr');
     setLanguage('nl');
@@ -130,6 +158,10 @@ describe('setLanguage (crit. 2 and 4)', () => {
     expect(getLanguage()).toBe('fr');
     expect(doc.documentElement.lang).toBe('fr');
     expect(doc.title).toBe(fr['app.title']);
+    setLanguage('en');
+    expect(getLanguage()).toBe('en');
+    expect(doc.documentElement.lang).toBe('en');
+    expect(doc.title).toBe(en['app.title']);
     setLanguage('nl');
     expect(doc.documentElement.lang).toBe('nl');
     expect(doc.title).toBe(nl['app.title']);
@@ -139,11 +171,12 @@ describe('setLanguage (crit. 2 and 4)', () => {
     const seen: string[] = [];
     const off = subscribe(() => seen.push(getLanguage()));
     setLanguage('fr');
+    setLanguage('en');
     setLanguage('nl');
-    expect(seen).toEqual(['fr', 'nl']);
+    expect(seen).toEqual(['fr', 'en', 'nl']);
     off();
     setLanguage('fr');
-    expect(seen).toEqual(['fr', 'nl']);
+    expect(seen).toEqual(['fr', 'en', 'nl']);
   });
 
   it('still switches when the storage cannot be used (private mode), without throwing', () => {
@@ -169,6 +202,14 @@ describe('initLanguage (crit. 3 and 4)', () => {
     expect(doc.documentElement.lang).toBe('fr');
     expect(doc.title).toBe(fr['app.title']);
   });
+
+  it('follows an English browser: English, <html lang="en"> and the English title', () => {
+    browser('en-GB');
+    initLanguage();
+    expect(getLanguage()).toBe('en');
+    expect(doc.documentElement.lang).toBe('en');
+    expect(doc.title).toBe(en['app.title']);
+  });
 });
 
 describe('language state defaults', () => {
@@ -179,11 +220,13 @@ describe('language state defaults', () => {
   });
 });
 
-describe('locale (R-026 crit. 6)', () => {
-  it('is nl-BE for Dutch and fr-BE for French', () => {
+describe('locale (R-035 crit. 5)', () => {
+  it('is nl-BE for Dutch, fr-BE for French and en-GB for English', () => {
     expect(locale()).toBe('nl-BE');
     setLanguage('fr');
     expect(locale()).toBe('fr-BE');
+    setLanguage('en');
+    expect(locale()).toBe('en-GB');
   });
 });
 
@@ -193,6 +236,9 @@ describe('t and format follow the current language (crit. 4)', () => {
     setLanguage('fr');
     expect(t('auth.title')).toBe(fr['auth.title']);
     expect(t('nav.recipes')).toBe(fr['nav.recipes']);
+    setLanguage('en');
+    expect(t('auth.title')).toBe(en['auth.title']);
+    expect(t('nav.profile')).toBe('Profile');
     setLanguage('nl');
     expect(t('auth.title')).toBe(nl['auth.title']);
   });

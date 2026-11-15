@@ -476,11 +476,50 @@ describe('database and client agree on what a valid address is (R-027 crit. 2)',
 });
 
 describe('the language of the administrator goes into the user (R-027 crit. 3)', () => {
+  // Own administrator: the daily limit of 20 sends (R-027) is per administrator, and the tests above use up most of boss's.
+  let langBoss: TestUser;
+  beforeAll(async () => {
+    langBoss = await newAdmin('invlang');
+  });
+
   it('signInWithOtp with data.lang gives the new user raw_user_meta_data.lang, so the mail has that language', async () => {
     const email = newEmail('taal');
-    expect((await inviteRpc(boss.client, 'invite_user', email, 'fr')).error).toBeNull();
+    expect((await inviteRpc(langBoss.client, 'invite_user', email, 'fr')).error).toBeNull();
     expect((await getInvitation(email))?.lang).toBe('fr');
     expect((await requestInviteMail(email, 'fr')).error).toBeNull();
     expect((await authUser(email))?.lang).toBe('fr');
+  });
+
+  // T-038 / R-035 crit. 6: the invitation language check accepts 'en'.
+  it('invite_user(email, "en") stores lang en and the sign-in request sets user_metadata.lang to en', async () => {
+    const email = newEmail('taalen');
+    expect((await inviteRpc(langBoss.client, 'invite_user', email, 'en')).error).toBeNull();
+    expect((await getInvitation(email))?.lang).toBe('en');
+    expect((await requestInviteMail(email, 'en')).error).toBeNull();
+    expect((await authUser(email))?.lang).toBe('en');
+  });
+
+  it('resend_invitation(email, "en") keeps working for an open invitation', async () => {
+    const email = newEmail('hersturen');
+    expect((await inviteRpc(langBoss.client, 'invite_user', email, 'nl')).error).toBeNull();
+    expect((await inviteRpc(langBoss.client, 'resend_invitation', email, 'en')).error).toBeNull();
+    expect((await getInvitation(email))?.lang).toBe('en');
+  });
+
+  // R-035 crit. 6: an unconfirmed user from an earlier invitation follows the new language of the next mail.
+  it('invite_user(email, "en") sets user_metadata.lang to en for an unconfirmed user', async () => {
+    const email = newEmail('onbevestigd');
+    expect((await inviteRpc(langBoss.client, 'invite_user', email, 'nl')).error).toBeNull();
+    expect((await requestInviteMail(email, 'nl')).error).toBeNull();
+    expect((await authUser(email))?.lang).toBe('nl');
+    expect((await inviteRpc(langBoss.client, 'invite_user', email, 'en')).error).toBeNull();
+    expect((await authUser(email))?.lang).toBe('en');
+  });
+
+  it('an unknown language is not stored (negative control)', async () => {
+    const email = newEmail('taalde');
+    const res = await langBoss.client.rpc('invite_user', { p_email: email, p_lang: 'de' });
+    expect(res.error).toBeNull();
+    expect((await getInvitation(email))?.lang).toBeNull();
   });
 });

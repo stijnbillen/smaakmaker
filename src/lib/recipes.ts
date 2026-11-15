@@ -1,4 +1,5 @@
-import type { CatalogItem, CatalogLang } from './catalog';
+import type { Language } from '../i18n/language';
+import { catalogLang, type CatalogItem } from './catalog';
 import { isConnectionError } from './connection';
 import type { TermInfo } from './ingredientSearch';
 import { copyPhoto, removePhotos, uploadPhoto } from './photos';
@@ -140,10 +141,11 @@ async function fetchCatalogForLines(lines: RecipeRecord['ingredients']): Promise
 export async function addCatalogItem(
   kind: SuggestKind,
   name: string,
-  lang: CatalogLang,
+  language: Language,
   /** Units only: kind and factor (R-033). Without it the unit is made with kind `none`. */
   measure?: { measure: UnitMeasure; factor: number | null },
 ): Promise<CallResult & { id: string | null; created: boolean }> {
+  const lang = catalogLang(language);
   const { data, error, status } =
     kind === 'unit' && measure
       ? await supabase.rpc('add_unit', { p_name: name, p_lang: lang, p_measure: measure.measure, p_factor: measure.factor })
@@ -205,8 +207,9 @@ export async function fetchSuggestions(
   kind: SuggestKind,
   term: string,
   mode: SuggestMode,
-  lang: 'nl' | 'fr',
+  language: Language,
 ): Promise<CallResult & { rows: Suggestion[] }> {
+  const lang = catalogLang(language);
   const { data, error, status } = await supabase.rpc(kind === 'ingredient' ? 'suggest_ingredients' : 'suggest_units', {
     p_term: term,
     p_autocomplete: mode === 'autocomplete',
@@ -236,9 +239,9 @@ interface TermInfoRow {
 /** Per search term: the catalogue item it names, or a "did you mean" suggestion (R-021). */
 export async function fetchTermInfo(
   terms: string[],
-  lang: 'nl' | 'fr',
+  language: Language,
 ): Promise<CallResult & { info: TermInfo[] }> {
-  const { data, error, status } = await supabase.rpc('search_term_info', { p_terms: terms, p_lang: lang });
+  const { data, error, status } = await supabase.rpc('search_term_info', { p_terms: terms, p_lang: catalogLang(language) });
   const info: TermInfo[] = error
     ? []
     : ((data ?? []) as unknown as TermInfoRow[]).map((r) => ({

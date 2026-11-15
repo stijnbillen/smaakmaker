@@ -1,9 +1,9 @@
 // Pure logic of the shopping list (R-032). No Supabase import, so unit tests load it without environment variables.
 // The list is computed from the week menu every time; only marks and own items are stored.
 
-import { getLanguage } from '../i18n/language';
+import { getLanguage, type Language } from '../i18n/language';
 import { tIn } from '../i18n/t';
-import { displayName, itemKey, type CatalogItem, type CatalogLang } from './catalog';
+import { displayName, itemKey, type CatalogItem } from './catalog';
 import { formatQuantity, type Ingredient, type IngredientSize } from './recipe';
 import type { UnitMeasure } from './unitMeasure';
 
@@ -90,7 +90,7 @@ export function buildShoppingList(
   sources: readonly MenuSource[],
   catalog: ReadonlyMap<string, CatalogItem>,
   units: ReadonlyMap<string, UnitInfo>,
-  lang: CatalogLang,
+  lang: Language,
 ): ShoppingLine[] {
   const groups = new Map<string, Group>();
 
@@ -145,7 +145,7 @@ export function buildShoppingList(
 }
 
 const collators = new Map<string, Intl.Collator>();
-function collator(lang: CatalogLang): Intl.Collator {
+function collator(lang: Language): Intl.Collator {
   let c = collators.get(lang);
   if (!c) {
     c = new Intl.Collator(lang, { sensitivity: 'base' });
@@ -155,13 +155,13 @@ function collator(lang: CatalogLang): Intl.Collator {
 }
 
 /** Sorted copy by name, then text, in the reader's language without difference in case or accents. */
-export function sortLines<T extends { sortName: string; text: string }>(lines: readonly T[], lang: CatalogLang): T[] {
+export function sortLines<T extends { sortName: string; text: string }>(lines: readonly T[], lang: Language): T[] {
   const c = collator(lang);
   return [...lines].sort((a, b) => c.compare(a.sortName, b.sortName) || c.compare(a.text, b.text));
 }
 
 /** A plain quantity of a unit of kind none; what rounds to 0 reads "below the smallest amount". */
-function quantityText(value: number, lang: CatalogLang): string {
+function quantityText(value: number, lang: Language): string {
   const rounded = Number(value.toFixed(2));
   return rounded > 0 ? formatQuantity(rounded) : tIn(lang, 'servings.belowMinimum').replace('{q}', formatQuantity(0.01));
 }
@@ -170,7 +170,7 @@ function quantityText(value: number, lang: CatalogLang): string {
  * Weight (from grams) or volume (from ml) in the biggest unit for which the number is at least 1: g / kg and
  * ml / l, at most two decimals. The unit is chosen after rounding, so 999,999 g is "1 kg" and not "1000 g".
  */
-export function formatMeasured(value: number, kind: 'weight' | 'volume', lang: CatalogLang = getLanguage()): string {
+export function formatMeasured(value: number, kind: 'weight' | 'volume', lang: Language = getLanguage()): string {
   const small = tIn(lang, kind === 'weight' ? 'shopping.unitG' : 'shopping.unitMl');
   const big = tIn(lang, kind === 'weight' ? 'shopping.unitKg' : 'shopping.unitL');
   const rounded = Number(value.toFixed(2));
@@ -187,7 +187,7 @@ export function arrangeList(
   lines: readonly ShoppingLine[],
   items: readonly CustomItem[],
   marks: ReadonlyMap<string, MarkState>,
-  lang: CatalogLang = getLanguage(),
+  lang: Language = getLanguage(),
 ): { toBuy: ArrangedLine[]; bought: ArrangedLine[]; have: ArrangedLine[] } {
   const toBuy: ArrangedLine[] = [];
   const bought: ArrangedLine[] = [];

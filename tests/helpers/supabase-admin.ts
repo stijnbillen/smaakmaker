@@ -100,7 +100,7 @@ export const normalizeEmail = (email: string): string => email.trim().toLowerCas
  */
 export async function createInvitation(
   email: string,
-  opts: { sentAt?: Date; invitedBy?: string; lang?: 'nl' | 'fr' } = {},
+  opts: { sentAt?: Date; invitedBy?: string; lang?: 'nl' | 'fr' | 'en' } = {},
 ): Promise<void> {
   const row: Record<string, unknown> = { email: normalizeEmail(email) };
   if (opts.sentAt) row.sent_at = opts.sentAt.toISOString();
@@ -168,7 +168,7 @@ export async function seedInvitationSends(adminId: string, count: number, sentAt
 }
 
 /** The mail request the app's invite mailer does: public key only, creates the user when an invitation exists. */
-export function requestInviteMail(email: string, lang: 'nl' | 'fr' = 'nl') {
+export function requestInviteMail(email: string, lang: 'nl' | 'fr' | 'en' = 'nl') {
   return anonClient().auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: { lang } } });
 }
 
@@ -200,7 +200,7 @@ export function inviteRpc(
   client: SupabaseClient,
   fn: 'invite_user' | 'resend_invitation',
   email: string,
-  lang: 'nl' | 'fr' = 'nl',
+  lang: 'nl' | 'fr' | 'en' = 'nl',
 ) {
   return client.rpc(fn, { p_email: email, p_lang: lang });
 }

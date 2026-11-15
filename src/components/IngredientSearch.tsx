@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
+import type { Language } from '../i18n/language';
 import { format, t, useLanguage } from '../i18n/t';
 import {
   SEARCH_DEBOUNCE_MS,
@@ -17,7 +18,7 @@ import { fetchTermInfo } from '../lib/recipes';
  * language change; only the answer to the latest request counts. A failed call changes nothing: the search itself
  * does not depend on it, and the list shows real connection trouble.
  */
-function useTermInfo(text: string, lang: 'nl' | 'fr'): TermInfo[] {
+function useTermInfo(text: string, lang: Language): TermInfo[] {
   const [info, setInfo] = useState<TermInfo[]>([]);
   const termsKey = JSON.stringify(parseTerms(text).terms);
   useEffect(() => {

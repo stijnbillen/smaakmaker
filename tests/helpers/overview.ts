@@ -3,9 +3,14 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import nlJson from '../../src/i18n/nl.json' with { type: 'json' };
 import frJson from '../../src/i18n/fr.json' with { type: 'json' };
+import enJson from '../../src/i18n/en.json' with { type: 'json' };
 
-export type Lang = 'nl' | 'fr';
-const texts: Record<Lang, Record<string, string>> = { nl: nlJson as Record<string, string>, fr: frJson as Record<string, string> };
+export type Lang = 'nl' | 'fr' | 'en';
+const texts: Record<Lang, Record<string, string>> = {
+  nl: nlJson as Record<string, string>,
+  fr: frJson as Record<string, string>,
+  en: enJson as Record<string, string>,
+};
 
 /** A text of the interface in the given language, by its key in nl.json / fr.json. */
 export const text = (lang: Lang, key: string): string => texts[lang][key];

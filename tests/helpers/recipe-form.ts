@@ -3,12 +3,15 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import nlJson from '../../src/i18n/nl.json' with { type: 'json' };
 import frJson from '../../src/i18n/fr.json' with { type: 'json' };
 
+import enJson from '../../src/i18n/en.json' with { type: 'json' };
+
 export const nl = nlJson as Record<string, string>;
 export const fr = frJson as Record<string, string>;
+export const en = enJson as Record<string, string>;
 
 /** Text of a key in the given language with {name}-style placeholders filled in (what the app's `format` shows). */
-export function text(key: string, lang: 'nl' | 'fr' = 'nl', params: Record<string, string> = {}): string {
-  const raw = (lang === 'fr' ? fr : nl)[key];
+export function text(key: string, lang: 'nl' | 'fr' | 'en' = 'nl', params: Record<string, string> = {}): string {
+  const raw = (lang === 'fr' ? fr : lang === 'en' ? en : nl)[key];
   if (raw === undefined) throw new Error(`missing text key ${key} (${lang})`);
   return raw.replace(/\{(\w+)\}/g, (_, k: string) => params[k] ?? '');
 }

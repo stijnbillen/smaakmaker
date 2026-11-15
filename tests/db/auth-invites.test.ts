@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import en from '../../src/i18n/en.json' with { type: 'json' };
 import fr from '../../src/i18n/fr.json' with { type: 'json' };
 import nl from '../../src/i18n/nl.json' with { type: 'json' };
 import { waitForMail } from '../helpers/mailpit';
@@ -32,14 +33,16 @@ function newEmail(label: string): string {
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** Subject is "{nl} / {fr}"; the Dutch heading comes first in the body; link and code are there. */
+/** Subject is "{nl} / {fr} / {en}"; the headings come in the order nl, fr, en; link and code are there (R-035 crit. 6). */
 function expectBilingual(mail: Awaited<ReturnType<typeof waitForMail>>) {
-  expect(mail.subject).toBe(`${nl['email.subject']} / ${fr['email.subject']}`);
+  expect(mail.subject).toBe(`${nl['email.subject']} / ${fr['email.subject']} / ${en['email.subject']}`);
   const html = mail.html;
   const h = (s: string) => Math.max(html.indexOf(s), html.indexOf(escapeHtml(s)));
   expect(h(nl['email.heading'])).toBeGreaterThanOrEqual(0);
   expect(h(fr['email.heading'])).toBeGreaterThanOrEqual(0);
+  expect(h(en['email.heading'])).toBeGreaterThanOrEqual(0);
   expect(h(nl['email.heading'])).toBeLessThan(h(fr['email.heading']));
+  expect(h(fr['email.heading'])).toBeLessThan(h(en['email.heading']));
   expect(mail.link).not.toBeNull();
   expect(mail.codes.length).toBeGreaterThan(0);
 }
@@ -139,6 +142,23 @@ describe('no account without a valid invitation (R-002 crit. 1, R-027)', () => {
     const has = (s: string) => mail.html.includes(s) || mail.html.includes(escapeHtml(s));
     expect(has(fr['email.heading'])).toBe(true);
     expect(has(nl['email.heading'])).toBe(false);
+    expect(has(en['email.heading'])).toBe(false);
+  });
+
+  // R-035 crit. 6: with lang en only the English block, in the English subject-less single-language mail.
+  it('a new invited user with lang en gets a mail with the English block only', async () => {
+    const email = newEmail('enmail');
+    await createInvitation(email, { lang: 'en' });
+    const sent = Date.now();
+    expect((await requestInviteMail(email, 'en')).error).toBeNull();
+    expect((await authUser(email))?.lang).toBe('en');
+    const mail = await waitForMail(email, { sinceMs: sent });
+    const has = (s: string) => mail.html.includes(s) || mail.html.includes(escapeHtml(s));
+    expect(has(en['email.heading'])).toBe(true);
+    expect(has(nl['email.heading'])).toBe(false);
+    expect(has(fr['email.heading'])).toBe(false);
+    expect(mail.link).not.toBeNull();
+    expect(mail.codes.length).toBeGreaterThan(0);
   });
 });
 

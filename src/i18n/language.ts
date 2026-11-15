@@ -1,19 +1,25 @@
+import en from './en.json';
 import fr from './fr.json';
 import nl from './nl.json';
 
-export type Language = 'nl' | 'fr';
+export type Language = 'nl' | 'fr' | 'en';
 
 const STORAGE_KEY = 'smaakmaker.lang';
+
+const titles: Record<Language, string> = { nl: nl['app.title'], fr: fr['app.title'], en: en['app.title'] };
+const locales: Record<Language, string> = { nl: 'nl-BE', fr: 'fr-BE', en: 'en-GB' };
 
 // Dutch until initLanguage() runs: unit tests in Node must not follow the language of Node itself.
 let current: Language = 'nl';
 const listeners = new Set<() => void>();
 
-const isLanguage = (value: unknown): value is Language => value === 'nl' || value === 'fr';
+const isLanguage = (value: unknown): value is Language => value === 'nl' || value === 'fr' || value === 'en';
 
-/** Only the first preferred language counts; "starts with fr" (any case) is French, everything else Dutch. */
+/** Only the first preferred language counts; "fr…" is French, "en…" English (any case), everything else Dutch. */
 export function detectLanguage(languages: readonly string[]): Language {
-  return languages[0]?.toLowerCase().startsWith('fr') ? 'fr' : 'nl';
+  const first = languages[0]?.toLowerCase() ?? '';
+  if (first.startsWith('fr')) return 'fr';
+  return first.startsWith('en') ? 'en' : 'nl';
 }
 
 /** Saved choice first (an invalid or retired value counts as no choice), then the browser language. */
@@ -31,7 +37,7 @@ export function loadLanguage(): Language {
 export const getLanguage = (): Language => current;
 
 /** Locale for numbers and dates. The time zone stays Europe/Brussels (see format.ts). */
-export const locale = (): string => (current === 'nl' ? 'nl-BE' : 'fr-BE');
+export const locale = (): string => locales[current];
 
 /** Switches at once (no reload), saves the choice when storage allows, and updates <html lang> and the title. */
 export function setLanguage(lang: Language): void {
@@ -43,7 +49,7 @@ export function setLanguage(lang: Language): void {
   }
   if (typeof document !== 'undefined') {
     document.documentElement.lang = lang;
-    document.title = (lang === 'nl' ? nl : fr)['app.title'];
+    document.title = titles[lang];
   }
   listeners.forEach((listener) => listener());
 }
@@ -54,7 +60,7 @@ export function initLanguage(): void {
   current = lang;
   if (typeof document !== 'undefined') {
     document.documentElement.lang = lang;
-    document.title = (lang === 'nl' ? nl : fr)['app.title'];
+    document.title = titles[lang];
   }
   listeners.forEach((listener) => listener());
 }

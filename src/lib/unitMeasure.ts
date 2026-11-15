@@ -1,5 +1,7 @@
 // Kind and factor of a unit (R-033). No Supabase import, so unit tests load it without environment variables.
+import en from '../i18n/en.json';
 import fr from '../i18n/fr.json';
+import type { Language } from '../i18n/language';
 import nl from '../i18n/nl.json';
 
 /** Database values (English); the words for the user live in nl.json / fr.json. */
@@ -28,8 +30,8 @@ export function isValidFactor(value: number | null | undefined): boolean {
  * Link target of "Zoek op Google": the search for "1 <unit> in ml" (or g). Built here and opened by the user's
  * tap on a plain link; the app itself never sends anything to Google.
  */
-export function googleSearchUrl(unit: string, base: 'ml' | 'g', lang: 'nl' | 'fr'): string {
-  const texts: Record<string, string> = lang === 'fr' ? fr : nl;
+export function googleSearchUrl(unit: string, base: 'ml' | 'g', lang: Language): string {
+  const texts: Record<string, string> = { nl, fr, en }[lang];
   const template = texts[base === 'ml' ? 'form.googleQueryVolume' : 'form.googleQueryWeight'];
   const query = template.replace(/\{name\}/g, unit.trim());
   return `https://www.google.com/search?q=${encodeURIComponent(query)}`;

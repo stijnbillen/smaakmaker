@@ -1,12 +1,17 @@
 import { useSyncExternalStore } from 'react';
+import en from './en.json';
 import fr from './fr.json';
 import { getLanguage, subscribe, type Language } from './language';
 import nl from './nl.json';
 
 export type TextKey = keyof typeof nl;
 
-// A missing French key fails here, at compile time (tsc -b).
-const texts: Record<Language, Record<TextKey, string>> = { nl, fr: fr satisfies Record<TextKey, string> };
+// A missing French or English key fails here, at compile time (tsc -b); there is no fallback to Dutch.
+const texts: Record<Language, Record<TextKey, string>> = {
+  nl,
+  fr: fr satisfies Record<TextKey, string>,
+  en: en satisfies Record<TextKey, string>,
+};
 
 /** Looks up a visible text by key in the current language; unknown keys fail at compile time. */
 export function t(key: TextKey): string {

@@ -1,6 +1,7 @@
 // Pure logic of the ingredient and unit picker in the recipe form (R-020). No Supabase import, so unit
 // tests load it without environment variables.
-import { displayName, itemKey, suggestionLabel, type CatalogItem, type CatalogLang } from './catalog';
+import { displayName, itemKey, suggestionLabel, type CatalogItem } from './catalog';
+import type { Language } from '../i18n/language';
 import type { Suggestion } from './suggest';
 
 /** At most this many suggestions or "did you mean" options (R-019). */
@@ -38,7 +39,7 @@ export function resolveOnLeave(text: string, rows: readonly Suggestion[], max: n
  * The text of a suggestion. The database returns one row per item, with the first key that matched; when the
  * item's own shown name also begins with what was typed, that name is the better label than a synonym.
  */
-export function optionLabel(row: Suggestion, lang: CatalogLang, typed: string): string {
+export function optionLabel(row: Suggestion, lang: Language, typed: string): string {
   const name = displayName(row, lang);
   const key = itemKey(typed);
   return key !== '' && itemKey(name).startsWith(key) ? name : suggestionLabel(row, lang);
@@ -53,5 +54,5 @@ export type PendingQuestion =
   | { kind: 'askFactor'; text: string; measure: 'volume' | 'weight' };
 
 /** Names of the options for the question text, in the interface language. */
-export const optionNames = (options: readonly CatalogItem[], lang: CatalogLang): string =>
+export const optionNames = (options: readonly CatalogItem[], lang: Language): string =>
   options.map((o) => displayName(o, lang)).join(' / ');

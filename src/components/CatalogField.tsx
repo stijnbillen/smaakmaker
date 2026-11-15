@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
-import { displayName, type CatalogItem } from '../lib/catalog';
+import { catalogLang, displayName, type CatalogItem } from '../lib/catalog';
 import { MAX_OPTIONS, optionLabel, optionNames, resolveOnLeave, shouldFetch, type PendingQuestion } from '../lib/ingredientPicker';
 import { addCatalogItem, fetchCatalogItems, fetchSuggestions } from '../lib/recipes';
 import { createSuggestionLoader, type SuggestKind, type Suggestion } from '../lib/suggest';
@@ -286,7 +286,7 @@ export function CatalogField({
     }
     resolve(`${reportKey}-add`);
     let item: CatalogItem =
-      langRef.current === 'nl' ? { id: res.id, nameNl: text, nameFr: null } : { id: res.id, nameNl: null, nameFr: text };
+      catalogLang(langRef.current) === 'nl' ? { id: res.id, nameNl: text, nameFr: null } : { id: res.id, nameNl: null, nameFr: text };
     // Someone else added it first: show the names it really has.
     if (!res.created) {
       const found = await fetchCatalogItems(kind === 'ingredient' ? [res.id] : [], kind === 'unit' ? [res.id] : []);

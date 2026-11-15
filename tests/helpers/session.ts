@@ -19,7 +19,7 @@ export async function signInViaStorage(page: Page, session: Session): Promise<vo
 }
 
 /** Chooses the interface language before the app starts (same storage key as src/i18n/language.ts). */
-export async function seedLanguage(page: Page, lang: 'nl' | 'fr'): Promise<void> {
+export async function seedLanguage(page: Page, lang: 'nl' | 'fr' | 'en'): Promise<void> {
   await page.addInitScript(([k, v]) => window.localStorage.setItem(k, v), ['smaakmaker.lang', lang] as [string, string]);
 }
 

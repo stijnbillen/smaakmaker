@@ -32,7 +32,7 @@ export function findItem(items: readonly NamedItem[], input: string): NamedItem 
 
 /** Sorted copy by shown name, case- and accent-insensitive in the reader's (Belgian) locale. */
 export function sortByShownName<T extends NamedItem>(items: readonly T[], lang: Lang): T[] {
-  const collator = new Intl.Collator(lang === 'fr' ? 'fr-BE' : 'nl-BE', { sensitivity: 'base' });
+  const collator = new Intl.Collator({ nl: 'nl-BE', fr: 'fr-BE', en: 'en-GB' }[lang], { sensitivity: 'base' });
   return [...items].sort((a, b) => collator.compare(shownName(a, lang), shownName(b, lang)));
 }
 

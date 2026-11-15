@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+// (relative and sep are used by the style-scan exception below)
 import { describe, expect, it } from 'vitest';
 import { ENGLISH_SCAN_TERMS } from '../helpers/english-terms';
 
@@ -37,11 +38,10 @@ function hits(pattern: RegExp, skip: (f: string) => boolean = () => false): stri
   return out;
 }
 
-// The Dutch word "en" (and) is a normal value in nl.json and not a language code.
-const isDutchText = (f: string) => relative('.', f).split(sep).join('/') === 'src/i18n/nl.json';
-
-describe('no English language code left (R-026 crit. 2)', () => {
-  it('the scan reads files in every root (negative control)', () => {
+// T-038 / R-035 turns R-026 crit. 1-2 around for the interface: the code "en", en.json and en-GB are now wanted.
+// What still holds until the task for R-040 (English names in the database): no English name column, no English catalogue terms.
+describe('the scan reads the repository (negative control)', () => {
+  it('reads files in every root', () => {
     expect(files.length).toBeGreaterThan(50);
     expect(files.some((f) => f.startsWith('src'))).toBe(true);
     expect(files.some((f) => f.includes('migrations'))).toBe(true);
@@ -49,26 +49,14 @@ describe('no English language code left (R-026 crit. 2)', () => {
     expect(files.some((f) => f.startsWith('scripts'))).toBe(true);
   });
 
-  it('the patterns do find what they look for (negative control)', () => {
-    const p = new RegExp(`(?:${EN}\\.json|'${EN}'|"${EN}"|lang="${EN}"|${EN}-GB)`);
-    for (const sample of [`import x from './${EN}.json'`, `lang('${EN}')`, `{"k": "${EN}"}`, `<html lang="${EN}">`, `${EN}-GB`]) {
-      expect(p.test(sample), sample).toBe(true);
-    }
-    expect(p.test(`lang('fr')`)).toBe(false);
-  });
-
-  it(`no file mentions ${EN}.json, '${EN}', "${EN}", lang="${EN}" or ${EN}-GB`, () => {
-    const p = new RegExp(`(?:${EN}\\.json|'${EN}'|"${EN}"|lang="${EN}"|${EN}-GB)`);
-    expect(hits(p, isDutchText)).toEqual([]);
-  });
-
-  it(`src/i18n/${EN}.json is gone and fr.json exists`, () => {
-    expect(existsSync(`src/i18n/${EN}.json`)).toBe(false);
-    expect(existsSync('src/i18n/fr.json')).toBe(true);
+  it('the name-column pattern finds what it looks for', () => {
+    const p = new RegExp(`name_${EN}\\b|name${EN[0].toUpperCase()}${EN[1]}\\b`);
+    expect(p.test(`select name_${EN} from x`)).toBe(true);
+    expect(p.test('select name_fr from x')).toBe(false);
   });
 });
 
-describe('no column or field with the English name left (R-026 crit. 3)', () => {
+describe('the database still has no English name column (R-026 crit. 3, until R-040)', () => {
   it(`no name_${EN} or nameEn in code, migrations or tests`, () => {
     expect(hits(new RegExp(`name_${EN}\\b|name${EN[0].toUpperCase()}${EN[1]}\\b`))).toEqual([]);
   });
@@ -79,7 +67,7 @@ describe('no column or field with the English name left (R-026 crit. 3)', () => 
   });
 });
 
-describe('no English test data (R-026 crit. 7)', () => {
+describe('no English catalogue test data (R-026 crit. 7, until R-040)', () => {
   // Terms of the old starting list as a whole string literal; "tomato" is also a CSS colour name in the style scan.
   const allowed = (f: string) => relative('.', f).split(sep).join('/') === 'tests/helpers/style-scan.ts';
 

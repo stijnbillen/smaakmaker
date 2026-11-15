@@ -1,7 +1,7 @@
 import { getLanguage } from '../i18n/language';
 import { format } from '../i18n/t';
 import { displayName } from './catalog';
-import { pruneDraft, type RecipeDraft } from './recipe';
+import { decimalMark, pruneDraft, type RecipeDraft } from './recipe';
 import { PHOTO_MAX_BYTES } from './photoResize';
 
 // Size of a recipe (R-004): 2 MB in total, text and photos. The database enforces the limit
@@ -53,6 +53,6 @@ export function checkRecipeSize(textBytes: number, photoBytes: readonly number[]
 export function formatRecipeSize(bytes: number): string {
   // Whole tenths via integer maths: floating point could turn 1,3 MB exactly into 1,3000000000000003.
   const tenths = Math.ceil((bytes * 10) / MB);
-  const used = `${Math.floor(tenths / 10)},${tenths % 10}`;
+  const used = `${Math.floor(tenths / 10)}${decimalMark()}${tenths % 10}`;
   return format('size.used', { used });
 }

@@ -1,9 +1,9 @@
 // Recipe rules shared by the form and the detail page. The database enforces the same limits (checks in
 // the recipe_content migration); the client validates first for a clear message at the field.
 
-import { getLanguage } from '../i18n/language';
+import { getLanguage, locale, type Language } from '../i18n/language';
 import { format, t, tIn } from '../i18n/t';
-import { displayName, type CatalogItem, type CatalogLang } from './catalog';
+import { displayName, type CatalogItem } from './catalog';
 
 export const TITLE_MAX = 100;
 export const INGREDIENT_NAME_MAX = 80;
@@ -165,9 +165,14 @@ export function parseQuantity(input: string): QuantityResult {
   return { ok: true, value };
 }
 
-/** Decimal comma in both languages, no superfluous zeros, no thousands separator: 0.25 -> "0,25", 2 -> "2". */
+/** Decimal mark of the interface language (comma nl/fr, point en): 0.25 -> "0,25" / "0.25". */
+export function decimalMark(): string {
+  return locale() === 'en-GB' ? '.' : ',';
+}
+
+/** Decimal mark of the language, no superfluous zeros, no thousands separator: 2 -> "2". */
 export function formatQuantity(value: number): string {
-  return String(Number(value.toFixed(2))).replace('.', ',');
+  return String(Number(value.toFixed(2))).replace('.', decimalMark());
 }
 
 export type MinutesResult = { ok: true; value: number | null } | { ok: false; reason: 'invalid' };
@@ -211,7 +216,7 @@ export function ingredientLine(
   original: number,
   desired: number,
   item?: CatalogItem,
-  lang: CatalogLang = getLanguage(),
+  lang: Language = getLanguage(),
   unitItem?: CatalogItem,
 ): string {
   let quantity = '';

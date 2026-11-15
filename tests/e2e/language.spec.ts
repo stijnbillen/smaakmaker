@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import fr from '../../src/i18n/fr.json' with { type: 'json' };
 import nl from '../../src/i18n/nl.json' with { type: 'json' };
-import { RETIRED_BROWSER_GB, RETIRED_LANG } from '../helpers/retired-lang';
+import en from '../../src/i18n/en.json' with { type: 'json' };
 import { signInForRoute, signInViaStorage, supabaseRoutePattern } from '../helpers/session';
 import {
   adminClient,
@@ -18,8 +18,12 @@ import { prepareRoutes, routes } from './routes';
 // (playwright.config.ts), so every test that needs another browser language says so with test.use.
 const NL = nl as Record<string, string>;
 const FR = fr as Record<string, string>;
-const TEXTS = { nl: NL, fr: FR } as const;
-type Lang = 'nl' | 'fr';
+const EN = en as Record<string, string>;
+const TEXTS = { nl: NL, fr: FR, en: EN } as const;
+type Lang = 'nl' | 'fr' | 'en';
+// A language the app never had: a saved value like this counts as "no choice".
+const UNKNOWN_LANG = 'de';
+const LANGUAGE_NAMES: Record<Lang, string> = { nl: 'Nederlands', fr: 'Français', en: 'English' };
 const STORAGE_KEY = 'smaakmaker.lang';
 
 let user: TestUser;
@@ -55,7 +59,7 @@ async function seedLanguage(page: Page, lang: string): Promise<void> {
 
 const switchGroup = (page: Page, lang: Lang) => page.getByRole('group', { name: TEXTS[lang]['language.label'], exact: true });
 const langButton = (page: Page, lang: Lang, target: Lang) =>
-  switchGroup(page, lang).getByRole('button', { name: target === 'nl' ? 'Nederlands' : 'Français', exact: true });
+  switchGroup(page, lang).getByRole('button', { name: LANGUAGE_NAMES[target], exact: true });
 const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 const navLink = (page: Page, lang: Lang, key: string) =>
   page.getByRole('navigation', { name: TEXTS[lang]['nav.label'] }).getByRole('link', { name: TEXTS[lang][key], exact: true });
@@ -64,26 +68,69 @@ const navLink = (page: Page, lang: Lang, key: string) =>
 // Crit. 2: choice on sign-in and profile, kept on the device.
 // ---------------------------------------------------------------------------------------------
 test.describe('language choice (crit. 2)', () => {
-  for (const lang of ['nl', 'fr'] as const) {
-    test(`sign-in screen shows the choice with the accessible name "${TEXTS[lang]['language.label']}" and both language names, interface in ${lang}`, async ({ page }) => {
+  for (const lang of ['nl', 'fr', 'en'] as const) {
+    // R-035 crit. 2: three buttons "Nederlands", "Français", "English", each in its own language, at least 44 x 44 px.
+    const expectThreeButtons = async (page: Page) => {
+      await expect(switchGroup(page, lang)).toBeVisible();
+      await expect(switchGroup(page, lang).getByRole('button')).toHaveCount(3);
+      for (const target of ['nl', 'fr', 'en'] as const) {
+        const button = langButton(page, lang, target);
+        await expect(button).toBeVisible();
+        await expect(button).toHaveAttribute('lang', target);
+        const box = await button.boundingBox();
+        expect(box?.width ?? 0, `${target} width`).toBeGreaterThanOrEqual(44);
+        expect(box?.height ?? 0, `${target} height`).toBeGreaterThanOrEqual(44);
+      }
+      await expect(langButton(page, lang, lang)).toHaveAttribute('aria-pressed', 'true');
+    };
+
+    test(`sign-in screen shows the choice with the accessible name "${TEXTS[lang]['language.label']}" and three language names, interface in ${lang}`, async ({ page }) => {
       await seedLanguage(page, lang);
       await page.goto('/aanmelden');
-      await expect(switchGroup(page, lang)).toBeVisible();
-      // Each language is shown in its own name, whatever the interface language is.
-      await expect(langButton(page, lang, 'nl')).toBeVisible();
-      await expect(langButton(page, lang, 'fr')).toBeVisible();
-      await expect(langButton(page, lang, lang)).toHaveAttribute('aria-pressed', 'true');
+      await expectThreeButtons(page);
     });
 
     test(`profile shows the choice, interface in ${lang}`, async ({ page }) => {
       await signInViaStorage(page, user.session);
       await seedLanguage(page, lang);
       await page.goto('/profiel');
-      await expect(switchGroup(page, lang)).toBeVisible();
-      await expect(langButton(page, lang, 'nl')).toBeVisible();
-      await expect(langButton(page, lang, 'fr')).toBeVisible();
+      await expectThreeButtons(page);
     });
   }
+
+  // R-035 crit. 2: switching works at once (no reload, no navigation), keeps a half-filled form, and survives a reload.
+  test('English on /aanmelden: switches without reload or navigation, keeps the typed address, title and html lang follow', async ({ page }) => {
+    await page.goto('/aanmelden');
+    await expect(heading(page)).toHaveText(NL['auth.title']);
+    const field = page.getByRole('textbox').first();
+    await field.fill('half@example.com');
+    let navigations = 0;
+    page.on('framenavigated', () => navigations++);
+    await langButton(page, 'nl', 'en').click();
+    await expect(heading(page)).toHaveText(EN['auth.title']);
+    expect(navigations, 'no navigation event').toBe(0);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page).toHaveTitle(EN['app.title']);
+    await expect(langButton(page, 'en', 'en')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('textbox').first()).toHaveValue('half@example.com');
+    expect(await page.evaluate((k) => window.localStorage.getItem(k), STORAGE_KEY)).toBe('en');
+
+    await page.reload();
+    await expect(heading(page)).toHaveText(EN['auth.title']);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+
+  test('on /profiel: English changes heading and navigation at once and survives a reload', async ({ page }) => {
+    await signInViaStorage(page, user.session);
+    await page.goto('/profiel');
+    await expect(heading(page)).toHaveText(NL['profile.title']);
+    await langButton(page, 'nl', 'en').click();
+    await expect(heading(page)).toHaveText(EN['profile.title']);
+    await expect(navLink(page, 'en', 'nav.profile')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.reload();
+    await expect(heading(page)).toHaveText(EN['profile.title']);
+  });
 
   test('French on /aanmelden survives a reload and a new page in the same context', async ({ page, context }) => {
     await page.goto('/aanmelden');
@@ -144,13 +191,13 @@ test.describe('browser language fr-BE (R-026 crit. 2)', () => {
     await expect(heading(page)).toHaveText(NL['auth.title']);
   });
 
-  test('a saved retired choice counts as no choice: French page, <html lang="fr">, no console error', async ({ page }) => {
+  test('a saved unknown choice counts as no choice: French page, <html lang="fr">, no console error', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text());
     });
     page.on('pageerror', (e) => errors.push(String(e)));
-    await page.addInitScript(([k, v]) => window.localStorage.setItem(k, v), [STORAGE_KEY, RETIRED_LANG]);
+    await page.addInitScript(([k, v]) => window.localStorage.setItem(k, v), [STORAGE_KEY, UNKNOWN_LANG]);
     await page.goto('/aanmelden');
     await expect(heading(page)).toHaveText(FR['auth.title']);
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
@@ -158,8 +205,43 @@ test.describe('browser language fr-BE (R-026 crit. 2)', () => {
   });
 });
 
-test.describe('browser language that is neither Dutch nor French (R-026 crit. 2)', () => {
-  test.use({ locale: RETIRED_BROWSER_GB });
+// R-035 crit. 3: browser language "en" -> English; a saved "en" is a valid choice again.
+test.describe('browser language en-GB (R-035 crit. 3)', () => {
+  test.use({ locale: 'en-GB' });
+
+  test('empty storage -> English sign-in screen, <html lang="en">', async ({ page }) => {
+    await page.goto('/aanmelden');
+    await expect(heading(page)).toHaveText(EN['auth.title']);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+
+  test('a saved Dutch choice wins over the browser language', async ({ page }) => {
+    await page.addInitScript(([k]) => window.localStorage.setItem(k, 'nl'), [STORAGE_KEY]);
+    await page.goto('/aanmelden');
+    await expect(heading(page)).toHaveText(NL['auth.title']);
+  });
+
+  test('a saved unknown choice counts as no choice -> English, no console error', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.addInitScript(([k, v]) => window.localStorage.setItem(k, v), [STORAGE_KEY, UNKNOWN_LANG]);
+    await page.goto('/aanmelden');
+    await expect(heading(page)).toHaveText(EN['auth.title']);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('a saved English choice (R-035 crit. 3)', () => {
+  test('seedLanguage en with a Dutch browser (nl-BE) gives English', async ({ page }) => {
+    await seedLanguage(page, 'en');
+    await page.goto('/aanmelden');
+    await expect(heading(page)).toHaveText(EN['auth.title']);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+});
+
+test.describe('browser language that is neither Dutch, French nor English (R-035 crit. 3)', () => {
+  test.use({ locale: 'de-DE' });
 
   test('empty storage -> Dutch', async ({ page }) => {
     await page.goto('/aanmelden');
@@ -167,13 +249,13 @@ test.describe('browser language that is neither Dutch nor French (R-026 crit. 2)
     await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
   });
 
-  test('a saved retired choice counts as no choice -> Dutch, no console error', async ({ page }) => {
+  test('a saved unknown choice counts as no choice -> Dutch, no console error', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text());
     });
     page.on('pageerror', (e) => errors.push(String(e)));
-    await page.addInitScript(([k, v]) => window.localStorage.setItem(k, v), [STORAGE_KEY, RETIRED_LANG]);
+    await page.addInitScript(([k, v]) => window.localStorage.setItem(k, v), [STORAGE_KEY, UNKNOWN_LANG]);
     await page.goto('/aanmelden');
     await expect(heading(page)).toHaveText(NL['auth.title']);
     await expect(page.locator('html')).toHaveAttribute('lang', 'nl');

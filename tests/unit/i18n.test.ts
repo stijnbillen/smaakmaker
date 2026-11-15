@@ -4,11 +4,13 @@ import { describe, expect, it } from 'vitest';
 import nl from '../../src/i18n/nl.json';
 import ts from 'typescript';
 import fr from '../../src/i18n/fr.json';
+import en from '../../src/i18n/en.json';
 import { t, type TextKey } from '../../src/i18n/t';
 import nlBefore from './fixtures/nl-before-T-018.json';
-import { RETIRED_LANG } from '../helpers/retired-lang';
+import nlBefore038 from './fixtures/nl-before-T-038.json';
+import frBefore038 from './fixtures/fr-before-T-038.json';
 
-// T-018 / R-023 + T-022 / R-026: the Dutch and French text files must be interchangeable.
+// T-018 / R-023 + T-022 / R-026 + T-038 / R-035: the Dutch, French and English text files must be interchangeable.
 type TextMap = Record<string, string>;
 
 const PLACEHOLDER = /\{(\w+)\}/g;
@@ -30,24 +32,73 @@ function compareTexts(a: TextMap, b: TextMap): string[] {
   return problems;
 }
 
-describe('nl.json and fr.json are in line (R-026 crit. 1)', () => {
+describe('nl.json, fr.json and en.json are in line (R-035 crit. 1)', () => {
   const nlMap = nl as TextMap;
   const frMap = fr as TextMap;
+  const enMap = en as TextMap;
+  const pairs = [
+    ['nl', 'fr', nlMap, frMap],
+    ['nl', 'en', nlMap, enMap],
+    ['fr', 'en', frMap, enMap],
+  ] as const;
 
-  it('the English text file is gone (R-026 crit. 1)', () => {
-    expect(existsSync(`src/i18n/${RETIRED_LANG}.json`)).toBe(false);
-    expect(existsSync('src/i18n/fr.json')).toBe(true);
+  it('all three text files exist', () => {
+    for (const code of ['nl', 'fr', 'en']) expect(existsSync(`src/i18n/${code}.json`), code).toBe(true);
+  });
+
+  it.each(pairs)('%s and %s have the same keys, no empty values and the same {placeholders}, both directions', (_a, _b, a, b) => {
+    expect(compareTexts(a, b)).toEqual([]);
+    expect(compareTexts(b, a)).toEqual([]);
   });
 
   it('have the same keys, both directions', () => {
     const nlKeys = new Set(Object.keys(nlMap));
-    const frKeys = new Set(Object.keys(frMap));
-    expect([...nlKeys].filter((k) => !frKeys.has(k))).toEqual([]);
-    expect([...frKeys].filter((k) => !nlKeys.has(k))).toEqual([]);
+    for (const other of [frMap, enMap]) {
+      const keys = new Set(Object.keys(other));
+      expect([...nlKeys].filter((k) => !keys.has(k))).toEqual([]);
+      expect([...keys].filter((k) => !nlKeys.has(k))).toEqual([]);
+    }
+  });
+
+  // R-035 crit. 1: the English file is a translation, not a copy of the Dutch text.
+  it('no English value equals the Dutch one, except a short explicit list', () => {
+    const SAME_ALLOWED = new Set([
+      'app.name', 'app.title', 'language.nl', 'language.fr', 'language.en', 'time.minutes',
+      'weekMenu.tabMenu', // "Menu" is the same word in Dutch and English
+      // Loanwords and search queries that are the same word in Dutch and English:
+      'form.measureVolume', 'catalogAdmin.measureVolume', // "Volume"
+      'reviews.title', 'recipe.tabReviews', // "Reviews"
+      'overview.filters', 'overview.filtersCount', // "Filters"
+      'variant.label', // "Variant"
+      'reviews.countOne', 'reviews.countMany', 'reviews.bodyCount', // "{n} review(s)" / counters: same in Dutch and English
+      'form.googleQueryVolume', 'form.googleQueryWeight', // "1 {name} in ml" / "in g"
+    ]);
+    const same = Object.keys(nlMap).filter((k) => k in enMap && nlMap[k] === enMap[k] && !SAME_ALLOWED.has(k));
+    const real = same.filter((k) => hasLetters(nlMap[k]) && nlMap[k].replace(PLACEHOLDER, '').trim().length > 3);
+    expect(real).toEqual([]);
+  });
+
+  it('has fixed English texts for a sample of keys (R-035 crit. 1 and 5)', () => {
+    expect(enMap['nav.profile']).toBe('Profile');
+    expect(enMap['language.en']).toBe('English');
+    expect(enMap['time.hours']).toBe('{h} h');
+    expect(enMap['time.minutes']).toBe('{m} min');
+  });
+
+  it('English size labels are "small", "medium", "large" (R-035 crit. 5)', () => {
+    expect(enMap['recipe.sizeSmall']).toBe('small');
+    expect(enMap['recipe.sizeMedium']).toBe('medium');
+    expect(enMap['recipe.sizeLarge']).toBe('large');
+  });
+
+  it('en.json is typed Record<TextKey, string> in t.ts, and a missing key would fail tsc', () => {
+    expect(readFileSync('src/i18n/t.ts', 'utf8')).toMatch(/en\s+satisfies\s+Record<TextKey,\s*string>/);
+    const checkEn: Record<TextKey, string> = en;
+    expect(Object.keys(checkEn).length).toBe(Object.keys(nlMap).length);
   });
 
   it('have no empty values', () => {
-    for (const [name, map] of [['nl', nlMap], ['fr', frMap]] as const) {
+    for (const [name, map] of [['nl', nlMap], ['fr', frMap], ['en', enMap]] as const) {
       for (const [k, v] of Object.entries(map)) {
         expect(typeof v === 'string' && v.trim().length > 0, `${name}:${k}`).toBe(true);
       }
@@ -62,7 +113,7 @@ describe('nl.json and fr.json are in line (R-026 crit. 1)', () => {
   // R-026 crit. 1: a full translation, not a copy of the Dutch (or English) text.
   it('no French value equals the Dutch one, except a short explicit list', () => {
     const SAME_ALLOWED = new Set([
-      'app.name', 'app.title', 'language.nl', 'language.fr', 'time.minutes',
+      'app.name', 'app.title', 'language.nl', 'language.fr', 'language.en', 'time.minutes',
       'weekMenu.tabMenu', // "Menu" is the same word in Dutch and French
     ]);
     const same = Object.keys(nlMap).filter((k) => k in frMap && nlMap[k] === frMap[k] && !SAME_ALLOWED.has(k));
@@ -114,12 +165,39 @@ describe('nl.json and fr.json are in line (R-026 crit. 1)', () => {
     expect(nlMap['language.fr']).toBe('Français');
     expect(frMap['language.nl']).toBe('Nederlands');
     expect(frMap['language.fr']).toBe('Français');
-    expect(nlMap['language.en']).toBeUndefined();
+    expect(frMap['language.en']).toBe('English');
+    expect(enMap['language.nl']).toBe('Nederlands');
+    expect(enMap['language.fr']).toBe('Français');
+    expect(enMap['language.en']).toBe('English');
+    expect(nlMap['language.en']).toBe('English');
   });
 
   it('has the brand the requirement names', () => {
     expect(frMap['app.name']).toBe('Smaakmaker');
+    expect(enMap['app.name']).toBe('Smaakmaker');
   });
+});
+
+// R-035 crit. 7: Dutch and French stay letter for letter as they were; only language.en is new.
+describe('nl.json and fr.json stay as before T-038 (R-035 crit. 7)', () => {
+  for (const [name, now, before] of [
+    ['nl', nl, nlBefore038],
+    ['fr', fr, frBefore038],
+  ] as const) {
+    it(`every key of the ${name} fixture still has exactly the same value`, () => {
+      const old = before as TextMap;
+      expect(Object.keys(old).length).toBeGreaterThan(100);
+      const changed = Object.entries(old)
+        .filter(([k, v]) => (now as TextMap)[k] !== v)
+        .map(([k]) => k);
+      expect(changed).toEqual([]);
+    });
+
+    it(`the only new key in ${name}.json is language.en`, () => {
+      const added = Object.keys(now).filter((k) => !(k in before));
+      expect(added).toEqual(['language.en']);
+    });
+  }
 });
 
 describe('nl.json stays as before T-018 (R-023 crit. 8)', () => {
@@ -153,7 +231,7 @@ function walk(node: ts.Node, visit: (n: ts.Node) => void) {
 }
 
 // Allowed literal texts: the brand, the language names (always in their own language) and symbols.
-const ALLOWED_LITERALS = new Set(['Smaakmaker', 'Nederlands', 'Français']);
+const ALLOWED_LITERALS = new Set(['Smaakmaker', 'Nederlands', 'Français', 'English']);
 const LITERAL_ATTRIBUTES = new Set(['aria-label', 'placeholder', 'title', 'alt']);
 const hasLetters = (s: string) => /\p{L}/u.test(s);
 
@@ -224,6 +302,7 @@ describe('no literal visible text in components (R-023 crit. 5)', () => {
     ]) {
       expect((nl as TextMap)[k], `nl ${k}`).toBeTruthy();
       expect((fr as TextMap)[k], `fr ${k}`).toBeTruthy();
+      expect((en as TextMap)[k], `en ${k}`).toBeTruthy();
     }
     for (const k of ['new', 'copy', 'copied', 'usedBy', 'unknownUser', 'expiresOn', 'status.open', 'status.used', 'status.expired']) {
       expect((nl as TextMap)[`invites.${k}`], `nl ${k}`).toBeUndefined();
