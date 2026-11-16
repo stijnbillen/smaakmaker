@@ -538,3 +538,13 @@ Keuzes die tijdens de bouw vallen en geen kernbeslissing zijn. Kernbeslissingen 
 - "Alleen link" loopt via `textFromLink` (`importLink.ts`, nu altijd `null`): de plek waar R-038 inhaakt.
 - `RecipeForm` krijgt een optionele `extra` onder de kop voor de knop "Importeren".
 - Opnieuw proberen na een verloren antwoord (23505 in `createRecipe`) update zonder `original_text`: de kolom heeft geen update-recht, en de rij bevat de tekst al. De melding "Recept bewaard." staat in lokale state en wordt uit de history-state gehaald, zodat herladen ze niet herhaalt.
+
+## T-041 — Recept inladen via een Facebook-link (R-038)
+- Eén Edge Function `import-link` (Deno, geen externe imports). Auth en PostgREST via gewone `fetch` met `SUPABASE_ANON_KEY` en het token van de gebruiker; geen service-role-sleutel. `verify_jwt = true` filtert alleen: de anon-sleutel is zelf een JWT, dus de functie controleert het token zelf via `/auth/v1/user`.
+- Pure gedeelde module `supabase/functions/_shared/facebookLink.ts` zonder imports: de client (hostcontrole voor een snelle melding), de functie en Vitest gebruiken dezelfde code. De poort/`@`-controle werkt op het ruwe gezag-deel, want `URL` laat `:443` en een lege gebruikersnaam weg.
+- `fetchPageText` volgt redirects handmatig (max 3, elke `Location` opnieuw door de hostcontrole), één `AbortController` plus `Promise.race` voor ophalen én lezen, en leest de stroom tot 1 MB.
+- Teller: tabel `import_fetches` zonder policies en zonder grants; `import_fetch_claim()` (`security definer`, advisory lock per gebruiker) telt en voegt in. Een geweigerde link en de 21e poging tellen niet mee; gelukte en mislukte ophalingen wel.
+- Testomleiding `IMPORT_LINK_TEST_ORIGIN` in `supabase/functions/.env` (in git, zonder geheimen) werkt alleen als `SUPABASE_URL` het lokale `http://kong:8000` is.
+- Lokaal: een edge-runtime-container die vóór het bestaan van `supabase/functions/` gestart werd, ziet de functie niet; eenmalig `supabase stop` en `supabase start`. Daarna leest `supabase start` het `.env` in en serveert de functie vanzelf.
+- Opgehaalde tekst komt in het tekstvak (ook in `latest`), zodat "opnieuw proberen" niet nog een keer ophaalt. Problemen zijn gesplitst in link- en tekstproblemen, elk bij het eigen veld.
+- import-link: de uitgaande fetch stuurt `connection: close`, zodat de edge runtime geen keep-alive-verbindingen openhoudt; anders wachtte `server.close()` van de nep-Facebook in de test tot ~19 s+ en liep de afterAll-hook op 60 s af.

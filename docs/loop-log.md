@@ -688,3 +688,12 @@
 - 2026-11-16 01:25 T-040 ontwikkelaar: KLAAR
 - 2026-11-16 01:48 T-040 build: worker-crash (geen testfout), opnieuw
 - 2026-11-16 01:51 T-040 build: mislukt
+- 2026-11-16 10:35 T-041 analist: KLAAR
+- 2026-11-16 10:38 T-041 tester: KLAAR
+- 2026-11-16 10:43 T-041 ontwikkelaar: KLAAR
+- 2026-11-16 10:46 T-041 build: mislukt
+- 2026-11-16 10:51 T-041 ontwikkelaar: KLAAR
+- 2026-11-16 10:51 T-041 build: mislukt
+- 2026-11-16 10:53 T-041 ontwikkelaar: KLAAR
+- 2026-11-16 10:54 T-041 build: mislukt
+- 2026-11-16 10:54 T-041 stop: build of tests falen na 3 pogingen
