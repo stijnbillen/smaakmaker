@@ -195,12 +195,16 @@ describe('nl.json and fr.json stay as before T-038 (R-035 crit. 7)', () => {
 
     // T-039 (R-040 crit. 10) adds catalogAdmin.nameEn on purpose; T-040 (R-037) adds the import.*
     // keys and recipe.originalText on purpose; nothing else may appear.
-    it(`the only new keys in ${name}.json are language.en, catalogAdmin.nameEn and the T-040 import keys`, () => {
+    it(`the only new keys in ${name}.json are language.en, catalogAdmin.nameEn and the T-040/T-041 import keys`, () => {
       const added = Object.keys(now).filter((k) => !(k in before));
       const expected = [
         'catalogAdmin.nameEn',
         'import.failed',
+        // T-041 (R-038): fetching the text behind a Facebook link.
+        'import.fetchFailed',
+        'import.fetching',
         'import.link',
+        'import.linkNotFacebook',
         'import.noIngredients',
         'import.open',
         'import.saved',
@@ -209,10 +213,11 @@ describe('nl.json and fr.json stay as before T-038 (R-035 crit. 7)', () => {
         'import.textEmpty',
         'import.textTooLong',
         'import.title',
+        'import.tooManyAttempts',
         'language.en',
         'recipe.originalText',
       ];
-      expect(added.sort()).toEqual(expected);
+      expect(added.sort()).toEqual([...expected].sort());
     });
   }
 });

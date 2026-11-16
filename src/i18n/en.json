@@ -361,5 +361,9 @@
   "import.noIngredients": "No ingredients found. Check the text.",
   "import.saved": "Recipe saved. Check the ingredients.",
   "import.failed": "Import failed. Please try again.",
+  "import.linkNotFacebook": "Only Facebook links can be imported.",
+  "import.fetchFailed": "The text could not be fetched. Paste the text of the recipe below.",
+  "import.tooManyAttempts": "Too many attempts. Please try again later.",
+  "import.fetching": "Fetching text…",
   "recipe.originalText": "Original text"
 }

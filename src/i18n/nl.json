@@ -361,5 +361,9 @@
   "import.noIngredients": "Geen ingrediënten gevonden. Controleer de tekst.",
   "import.saved": "Recept bewaard. Controleer de ingrediënten.",
   "import.failed": "Importeren mislukt. Probeer opnieuw.",
+  "import.linkNotFacebook": "Alleen Facebook-links kunnen worden ingeladen.",
+  "import.fetchFailed": "De tekst kon niet worden opgehaald. Plak de tekst van het recept hieronder.",
+  "import.tooManyAttempts": "Te veel pogingen. Probeer het later opnieuw.",
+  "import.fetching": "Tekst ophalen…",
   "recipe.originalText": "Originele tekst"
 }

@@ -26,12 +26,21 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    // Rebuild with the local keys so the preview matches what tests talk to.
-    command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
-    url: 'http://127.0.0.1:4173',
-    reuseExistingServer: false,
-    timeout: 180000,
-    env: { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: anonKey },
-  },
+  webServer: [
+    {
+      // Rebuild with the local keys so the preview matches what tests talk to.
+      command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
+      url: 'http://127.0.0.1:4173',
+      reuseExistingServer: false,
+      timeout: 180000,
+      env: { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: anonKey },
+    },
+    {
+      // T-041 (R-038): a local stand-in for Facebook; the import function is pointed at it, never at the real site.
+      command: 'node tests/helpers/fake-facebook.ts',
+      url: 'http://127.0.0.1:54399/__count',
+      reuseExistingServer: true,
+      timeout: 30000,
+    },
+  ],
 });
