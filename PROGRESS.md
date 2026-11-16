@@ -74,7 +74,7 @@ Nieuw project: er zijn geen requirements met status "Bestaand", dus er is geen f
 - [x] **T-037** — R-036: Overzicht als raster (afhankelijk van T-017, T-029, T-035)
 - [x] **T-038** — R-035: Engels als derde taal, interface (afhankelijk van T-018, T-023, T-036, T-037)
 - [x] **T-039** — R-040: Engels als derde taal, namen in de databank (afhankelijk van T-024, T-025, T-038)
-- [!] **T-040** — R-037: Recept inladen uit tekst (afhankelijk van T-021, T-035, T-039). De fixtures `tests/fixtures/import-minestrone.txt` en `import-onion-sauce.txt` staan er al; de tester wijzigt ze niet. — reden: VRAAG: Moet de import "cup" omzetten naar de databankeenheid kop (die sinds T-039 de Engelse naam "cup" heeft), terwijl R-037 "cup" als vrije tekst wil houden?
+- [!] **T-040** — R-037: Recept inladen uit tekst (afhankelijk van T-021, T-035, T-039). De fixtures `tests/fixtures/import-minestrone.txt` en `import-onion-sauce.txt` staan er al; de tester wijzigt ze niet. — reden: review niet goedgekeurd na 2 rondes
 - [ ] **T-041** — R-038: Recept inladen via een Facebook-link (afhankelijk van T-040). Eerste Edge Function van het project; test lokaal met `supabase functions serve` en een nagebootste pagina, nooit met echt Facebook.
 
 ---

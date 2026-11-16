@@ -671,3 +671,16 @@
 - 2026-11-16 00:08 T-040 analist: VRAAG: Moet de import "cup" omzetten naar de databankeenheid kop (die sinds T-039 de Engelse naam "cup" heeft), terwijl R-037 "cup" als vrije tekst wil houden?
 - 2026-11-16 00:08 T-040 stop: VRAAG: Moet de import "cup" omzetten naar de databankeenheid kop (die sinds T-039 de Engelse naam "cup" heeft), terwijl R-037 "cup" als vrije tekst wil houden?
 - 2026-11-16 00:08 - loop: geen taak meer
+- 2026-11-16 00:15 T-040 analist: KLAAR
+- 2026-11-16 00:21 T-040 tester: KLAAR
+- 2026-11-16 00:27 T-040 ontwikkelaar: BLOKKADE: test tests/unit/i18n.test.ts ("the only new keys in nl.json/fr.json are language.en and catalogAdmin.nameEn") kent de nieuwe T-040-sleutels import.* en recipe.originalText niet; de tester moet die lijst aanvullen
+- 2026-11-16 00:28 T-040 tester: KLAAR
+- 2026-11-16 00:32 T-040 ontwikkelaar: KLAAR
+- 2026-11-16 00:49 T-040 build: worker-crash (geen testfout), opnieuw
+- 2026-11-16 01:12 T-040 build: geslaagd
+- 2026-11-16 01:15 T-040 reviewer: BEVINDINGEN: 0/1
+- 2026-11-16 01:16 T-040 tester: KLAAR
+- 2026-11-16 01:17 T-040 ontwikkelaar: KLAAR
+- 2026-11-16 01:19 T-040 build: worker-crash (geen testfout), opnieuw
+- 2026-11-16 01:22 T-040 build: mislukt
+- 2026-11-16 01:22 T-040 stop: review niet goedgekeurd na 2 rondes

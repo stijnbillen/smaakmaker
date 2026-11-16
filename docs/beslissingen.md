@@ -527,3 +527,13 @@ Keuzes die tijdens de bouw vallen en geen kernbeslissing zijn. Kernbeslissingen 
 - Startlijst-update van Engelse namen slaat een naam over waarvan de sleutel al bij een ander item hoort (gebruikersitem), in plaats van de migratie te laten falen; de beheerder voegt dubbelen samen. Een controle op het einde eist ≥ 150 ingrediënten en ≥ 25 eenheden met `name_en`. "rozijnen" heet "sultanas" omdat "raisins" de Franse naam van druiven is.
 - "tbsp"/"tsp" hebben de synoniemen "tablespoon"/"teaspoon" (taalneutraal). Geen beheer van tags en kookgerief (antwoord eigenaar).
 - `admin_update_catalog` krijgt `p_name_en` na `p_name_fr`; het oude signatuur is weg. Lijst in het beheer toont "nl / fr / en".
+
+## T-040 — Recept inladen uit tekst (R-037)
+- Migratie `20261116100000_recipe_import.sql`: kolom `recipes.original_text` (null, 1–10.000 tekens), check dat een variant geen originele tekst heeft, `recipe_text_bytes` telt de ongetrimde tekst mee. Geen update-recht op de kolom (de update-grants zijn per kolom); insert is tabelbreed, dus geen grant nodig.
+- `import_match(p_ingredients, p_units)` is `security invoker` en `stable`: één leesaanroep, exacte sleutel wint van "zonder s" en "met s"; schrijft nooit in de databank.
+- `fetchRecipe` leest `original_text` mee in dezelfde SELECT (één tekstkolom, alleen detail); de overzichtsquery's niet.
+- `parseRecipeText` (puur) geeft het eerste woord na de hoeveelheid als eenheidskandidaat; `importRecipe` beslist met `import_match` en `FREE_UNIT_WORDS` of het eenheid of deel van de naam is. Zo blijven "1 onion" en "2 garlic cloves" gewone namen.
+- De lijstsoort volgt de eerste ingrediëntregel (opsommingsteken: alleen opsommingsregels; anders tot een eindvoorwaarde). Tekst wordt op `\n` gesplitst en per regel getrimd, zodat `\r\n` en dubbele `\r` geen lege regel geven.
+- De tekstgrens (10.000) telt in codepunten in de client; het tekstvak heeft bewust geen `maxlength`.
+- "Alleen link" loopt via `textFromLink` (`importLink.ts`, nu altijd `null`): de plek waar R-038 inhaakt.
+- `RecipeForm` krijgt een optionele `extra` onder de kop voor de knop "Importeren".
