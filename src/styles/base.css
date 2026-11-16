@@ -1727,3 +1727,23 @@ textarea[aria-invalid='true'] {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
+
+/* Import (R-037): the notice after importing and the read-only original text. */
+.import-notice {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  font-weight: 600;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.recipe-original {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

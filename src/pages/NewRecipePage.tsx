@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { RecipeForm } from '../components/RecipeForm';
 import { t, useLanguage } from '../i18n/t';
 import { emptyDraft } from '../lib/recipe';
@@ -20,6 +20,11 @@ export function NewRecipePage() {
       // replace: the back button must not return to a form that was saved.
       onSaved={(id) => navigate(`/recept/${id}`, { replace: true })}
       backTo="/"
+      extra={
+        <Link to="/nieuw/importeren" className="button-link button-link--quiet">
+          {t('import.open')}
+        </Link>
+      }
     />
   );
 }

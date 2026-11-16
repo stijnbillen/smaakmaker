@@ -91,6 +91,8 @@ export interface RecipeDraft {
   traitTags?: string[];
   /** In the order the user chose; none is fine. Optional so drafts built without it still work. */
   photos?: PhotoDraft[];
+  /** Import only (R-037): the pasted text, stored once with a new recipe. Never set by an edit, a copy or a variant. */
+  originalText?: string;
 }
 
 /** An ingredient as stored. */
@@ -119,9 +121,13 @@ export interface RecipeRow {
   equipment: string[];
   dish_tags: string[];
   trait_tags: string[];
+  /** Only written on insert, and only for an imported recipe; the database has no update right on it. */
+  original_text?: string;
 }
 
-export interface RecipeRecord extends Omit<RecipeRow, 'prep_minutes' | 'total_minutes' | 'servings' | 'dish_tags' | 'trait_tags'> {
+export interface RecipeRecord extends Omit<RecipeRow, 'prep_minutes' | 'total_minutes' | 'servings' | 'dish_tags' | 'trait_tags' | 'original_text'> {
+  /** The pasted text of an imported recipe (R-037); null for any other recipe. */
+  originalText: string | null;
   dishTags: string[];
   traitTags: string[];
   photos: StoredPhoto[];
@@ -426,6 +432,8 @@ export function toRow(draft: RecipeDraft): RecipeRow {
     equipment: (draft.equipment ?? []).map((name) => name.trim()),
     dish_tags: (draft.dishTags ?? []).map((name) => name.trim()),
     trait_tags: (draft.traitTags ?? []).map((name) => name.trim()),
+    // Left out unless set, so an update (which has no right on the column) never mentions it. Not trimmed.
+    ...(draft.originalText === undefined ? {} : { original_text: draft.originalText }),
   };
 }
 

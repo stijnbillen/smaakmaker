@@ -26,6 +26,8 @@ const bytesOf = (s: string | null | undefined): number => utf8Bytes((s ?? '').tr
 export function recipeTextBytes(draft: RecipeDraft): number {
   const { draft: d } = pruneDraft(draft);
   let total = bytesOf(d.title) + bytesOf(d.source) + bytesOf(d.note);
+  // The original text is stored as pasted (not trimmed), so it is counted as it is.
+  total += utf8Bytes(d.originalText ?? '');
   // The text of a linked line is the item's shown name, the same text toRow writes and the database counts.
   const lang = getLanguage();
   for (const ing of d.ingredients) {

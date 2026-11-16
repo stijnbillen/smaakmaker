@@ -22,7 +22,7 @@ export interface CallResult {
 /** SQLSTATE for an id that is not a uuid. */
 const INVALID_TEXT_REPRESENTATION = '22P02';
 
-const SELECT = 'id,title,ingredients,steps,prep_minutes,total_minutes,servings,source,note,equipment,dish_tags,trait_tags,photos,author_id,created_at,variant_of,family_id,is_favorite,in_week_menu,rating_count,author:profiles!recipes_author_profile_fkey(display_name)';
+const SELECT = 'id,title,ingredients,steps,prep_minutes,total_minutes,servings,source,note,equipment,dish_tags,trait_tags,photos,author_id,created_at,variant_of,family_id,original_text,is_favorite,in_week_menu,rating_count,author:profiles!recipes_author_profile_fkey(display_name)';
 
 interface FetchedRow {
   id: string;
@@ -42,6 +42,7 @@ interface FetchedRow {
   created_at: string;
   variant_of: string | null;
   family_id: string;
+  original_text: string | null;
   is_favorite: boolean;
   in_week_menu: boolean;
   rating_count: number | null;
@@ -90,6 +91,7 @@ export async function fetchRecipe(id: string): Promise<FetchResult> {
       createdAt: row.created_at,
       variantOf: row.variant_of ?? null,
       familyId: row.family_id ?? row.id,
+      originalText: row.original_text ?? null,
       isFavorite: row.is_favorite === true,
       inWeekMenu: row.in_week_menu === true,
       reviewCount: row.rating_count ?? 0,
@@ -344,7 +346,8 @@ export async function createRecipe(draft: RecipeDraft, session: SaveSession = ne
     .single();
   if (error?.code === '23505') {
     // An earlier attempt did save the row but its answer was lost: finish as an update of that row.
-    return updateRecipe(session.recipeId, draft, session);
+    // The original text is write-once (no update right on that column), so it is left out of this update.
+    return updateRecipe(session.recipeId, { ...draft, originalText: undefined }, session);
   }
   if (error || !data) {
     await discardAfterFailure(session, up.fresh, error, status);

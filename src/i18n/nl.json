@@ -109,7 +109,7 @@
   "form.googleLink": "Zoek op Google",
   "form.googleQueryVolume": "1 {name} in ml",
   "form.googleQueryWeight": "1 {name} in g",
-  "form.answerFirst":"Beantwoord eerst de vraag bij dit ingrediënt.",
+  "form.answerFirst": "Beantwoord eerst de vraag bij dit ingrediënt.",
   "form.suggestions": "Suggesties",
   "form.addIngredient": "Ingrediënt toevoegen",
   "form.steps": "Bereiding",
@@ -350,5 +350,16 @@
   "catalogAdmin.measureWeight": "Gewicht",
   "catalogAdmin.measureNone": "Geen van beide",
   "catalogAdmin.factor": "Factor (ml of g per eenheid)",
-  "catalogAdmin.showMore": "Toon meer"
+  "catalogAdmin.showMore": "Toon meer",
+  "import.open": "Importeren",
+  "import.title": "Recept importeren",
+  "import.link": "Link (optioneel)",
+  "import.text": "Tekst van het recept",
+  "import.submit": "Importeren",
+  "import.textEmpty": "Plak eerst de tekst van een recept.",
+  "import.textTooLong": "De tekst is te lang: hoogstens 10.000 tekens.",
+  "import.noIngredients": "Geen ingrediënten gevonden. Controleer de tekst.",
+  "import.saved": "Recept bewaard. Controleer de ingrediënten.",
+  "import.failed": "Importeren mislukt. Probeer opnieuw.",
+  "recipe.originalText": "Originele tekst"
 }

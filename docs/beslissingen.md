@@ -537,3 +537,4 @@ Keuzes die tijdens de bouw vallen en geen kernbeslissing zijn. Kernbeslissingen 
 - De tekstgrens (10.000) telt in codepunten in de client; het tekstvak heeft bewust geen `maxlength`.
 - "Alleen link" loopt via `textFromLink` (`importLink.ts`, nu altijd `null`): de plek waar R-038 inhaakt.
 - `RecipeForm` krijgt een optionele `extra` onder de kop voor de knop "Importeren".
+- Opnieuw proberen na een verloren antwoord (23505 in `createRecipe`) update zonder `original_text`: de kolom heeft geen update-recht, en de rij bevat de tekst al. De melding "Recept bewaard." staat in lokale state en wordt uit de history-state gehaald, zodat herladen ze niet herhaalt.

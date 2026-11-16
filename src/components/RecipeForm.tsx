@@ -51,6 +51,8 @@ interface RecipeFormProps {
   onSaved: (id: string) => void;
   /** The "back" link. */
   backTo: string;
+  /** Shown under the heading (the "Importeren" entry of the new-recipe page). */
+  extra?: ReactNode;
   /**
    * Stored file sizes (path -> bytes) of the recipe being edited. Null while they are still loading or when
    * the lookup failed; the counter then shows "…" and the database stays the real limit.
@@ -92,7 +94,7 @@ function FieldError({ id, children }: { id: string; children: ReactNode }) {
 }
 
 /** The one form for a new recipe and for editing. */
-export function RecipeForm({ heading, initial, submit, onSaved, backTo, photoSizes }: RecipeFormProps) {
+export function RecipeForm({ heading, initial, submit, onSaved, backTo, extra, photoSizes }: RecipeFormProps) {
   useLanguage();
   const { report, resolve } = useConnection();
   const base = useId();
@@ -284,6 +286,7 @@ export function RecipeForm({ heading, initial, submit, onSaved, backTo, photoSiz
   return (
     <main className="page">
       <h1>{heading}</h1>
+      {extra}
       <form ref={formRef} onSubmit={onSubmit} noValidate>
         <div className="field">
           <label htmlFor={ids('title')}>{t('form.titleLabel')}</label>

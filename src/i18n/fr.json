@@ -109,7 +109,7 @@
   "form.googleLink": "Chercher sur Google",
   "form.googleQueryVolume": "1 {name} en ml",
   "form.googleQueryWeight": "1 {name} en g",
-  "form.answerFirst":"Répondez d'abord à la question pour cet ingrédient.",
+  "form.answerFirst": "Répondez d'abord à la question pour cet ingrédient.",
   "form.suggestions": "Suggestions",
   "form.addIngredient": "Ajouter un ingrédient",
   "form.steps": "Préparation",
@@ -350,5 +350,16 @@
   "catalogAdmin.measureWeight": "Poids (g)",
   "catalogAdmin.measureNone": "Aucun des deux",
   "catalogAdmin.factor": "Facteur (ml ou g par unité)",
-  "catalogAdmin.showMore":"Afficher plus"
+  "catalogAdmin.showMore": "Afficher plus",
+  "import.open": "Importer",
+  "import.title": "Importer une recette",
+  "import.link": "Lien (facultatif)",
+  "import.text": "Texte de la recette",
+  "import.submit": "Importer",
+  "import.textEmpty": "Collez d’abord le texte d’une recette.",
+  "import.textTooLong": "Le texte est trop long : 10 000 caractères au maximum.",
+  "import.noIngredients": "Aucun ingrédient trouvé. Vérifiez le texte.",
+  "import.saved": "Recette enregistrée. Vérifiez les ingrédients.",
+  "import.failed": "Échec de l’importation. Réessayez.",
+  "recipe.originalText": "Texte original"
 }

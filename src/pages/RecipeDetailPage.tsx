@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AuthorLine } from '../components/AuthorLine';
 import { useAuth } from '../components/AuthProvider';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -32,6 +32,14 @@ export function RecipeDetailPage() {
   const storedName = useStoredNames().shown;
   const { id = '' } = useParams();
   const navigate = useNavigate();
+  // Set by the import screen: the recipe was read from text and its ingredients need a check (R-037).
+  // Kept in local state and cleared from the history entry, so a reload does not show it again.
+  const location = useLocation();
+  const [imported] = useState(() => (location.state as { notice?: string } | null)?.notice === 'imported');
+  useEffect(() => {
+    if (location.state) navigate(location.pathname + location.search, { replace: true, state: null });
+  }, [location, navigate]);
+  const [showOriginal, setShowOriginal] = useState(false);
   const { session, isAdmin } = useAuth();
   const { report, resolve } = useConnection();
   const state = useRecipe(id, 'recipe-detail');
@@ -178,6 +186,11 @@ export function RecipeDetailPage() {
 
   return (
     <main className="page">
+      {imported && (
+        <p role="status" className="import-notice">
+          {t('import.saved')}
+        </p>
+      )}
       {sourceLine === 'bron' && recipe.variantOf && (
         <p className="variant-source">
           <span>{t('variant.of')}</span> <Link to={`/recept/${recipe.variantOf}`}>{recipe.sourceTitle}</Link>
@@ -345,6 +358,16 @@ export function RecipeDetailPage() {
           <p className="recipe-note" data-testid="recipe-note">
             {shown?.note ?? recipe.note}
           </p>
+        </section>
+      )}
+
+      {recipe.originalText && (
+        <section className="recipe-section">
+          <button type="button" className="button-quiet" aria-expanded={showOriginal} onClick={() => setShowOriginal((v) => !v)}>
+            {t('recipe.originalText')}
+          </button>
+          {/* Plain text only: React escapes it, the line ends come from CSS. Read-only by being no field. */}
+          {showOriginal && <p className="recipe-original">{recipe.originalText}</p>}
         </section>
       )}
 

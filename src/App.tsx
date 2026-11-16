@@ -8,6 +8,7 @@ import { CatalogAdminPage } from './pages/CatalogAdminPage';
 import { EditRecipePage } from './pages/EditRecipePage';
 import { InvitesPage } from './pages/InvitesPage';
 import { FavoritesPage } from './pages/FavoritesPage';
+import { ImportRecipePage } from './pages/ImportRecipePage';
 import { NewRecipePage } from './pages/NewRecipePage';
 import { NewVariantPage } from './pages/NewVariantPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -29,6 +30,7 @@ const router = createBrowserRouter(
           <Route path="/" element={<RecipeListPage />} />
           <Route path="/favorieten" element={<FavoritesPage />} />
           <Route path="/nieuw" element={<NewRecipePage />} />
+          <Route path="/nieuw/importeren" element={<ImportRecipePage />} />
           <Route path="/recept/:id" element={<RecipeDetailPage />} />
           <Route path="/recept/:id/bewerken" element={<EditRecipePage />} />
           <Route path="/recept/:id/variant" element={<NewVariantPage />} />

@@ -193,10 +193,26 @@ describe('nl.json and fr.json stay as before T-038 (R-035 crit. 7)', () => {
       expect(changed).toEqual([]);
     });
 
-    // T-039 (R-040 crit. 10) adds catalogAdmin.nameEn on purpose; nothing else may appear.
-    it(`the only new keys in ${name}.json are language.en and catalogAdmin.nameEn`, () => {
+    // T-039 (R-040 crit. 10) adds catalogAdmin.nameEn on purpose; T-040 (R-037) adds the import.*
+    // keys and recipe.originalText on purpose; nothing else may appear.
+    it(`the only new keys in ${name}.json are language.en, catalogAdmin.nameEn and the T-040 import keys`, () => {
       const added = Object.keys(now).filter((k) => !(k in before));
-      expect(added.sort()).toEqual(['catalogAdmin.nameEn', 'language.en']);
+      const expected = [
+        'catalogAdmin.nameEn',
+        'import.failed',
+        'import.link',
+        'import.noIngredients',
+        'import.open',
+        'import.saved',
+        'import.submit',
+        'import.text',
+        'import.textEmpty',
+        'import.textTooLong',
+        'import.title',
+        'language.en',
+        'recipe.originalText',
+      ];
+      expect(added.sort()).toEqual(expected);
     });
   }
 });

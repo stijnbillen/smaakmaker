@@ -685,3 +685,6 @@
 - 2026-11-16 01:22 T-040 build: mislukt
 - 2026-11-16 01:22 T-040 stop: review niet goedgekeurd na 2 rondes
 - 2026-11-16 01:22 - loop: geen taak meer
+- 2026-11-16 01:25 T-040 ontwikkelaar: KLAAR
+- 2026-11-16 01:48 T-040 build: worker-crash (geen testfout), opnieuw
+- 2026-11-16 01:51 T-040 build: mislukt
