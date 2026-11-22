@@ -442,8 +442,21 @@ textarea[aria-invalid='true'] {
 .tile-fields-option {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: var(--space-3);
   min-height: var(--tap-min);
+  font-weight: 400;
+}
+
+/* The global input rule makes inputs full width and 44px; a checkbox here is a normal-sized box, the whole row is the tap target. */
+.tile-fields-option input[type='checkbox'] {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--color-accent);
 }
 
 .favorite-error {

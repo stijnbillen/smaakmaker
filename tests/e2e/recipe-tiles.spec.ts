@@ -184,6 +184,17 @@ test.describe('crit. 3: the choice on Profile', () => {
         // The whole row (the label around the checkbox) is the tap target.
         const rowHeight = await b.evaluate((el) => (el.closest('label') ?? el).getBoundingClientRect().height);
         expect(rowHeight).toBeGreaterThanOrEqual(44);
+        // Layout: a normal-sized box at the left edge with its label right next to it, not stretched over the row.
+        const geo = await b.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const label = el.closest('label')!.querySelector('span')!.getBoundingClientRect();
+          return { width: box.width, height: box.height, left: box.left, gap: label.left - box.right };
+        });
+        expect(geo.width).toBeLessThanOrEqual(32);
+        expect(geo.height).toBeLessThanOrEqual(32);
+        expect(geo.left).toBeLessThanOrEqual(40);
+        expect(geo.gap).toBeGreaterThanOrEqual(0);
+        expect(geo.gap).toBeLessThanOrEqual(24);
       }
       expect(await scrollWidth(page)).toBeLessThanOrEqual(360);
     });
