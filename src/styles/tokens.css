@@ -1,23 +1,23 @@
 /*
  * Design tokens: the only place with literal colours, fonts and spacing.
- * Direction "warm kitchen": cream paper, espresso ink, tomato accent, a soft serif for headings.
+ * Direction "black and white": white paper, black ink, one font (Plus Jakarta Sans).
  * Naming (the contrast test relies on it):
  *   --color-bg-*       backgrounds
  *   --color-text-*     text, must reach 4.5:1 on every --color-bg-*
  *   --color-<x>        fill colour, with --color-on-<x> for text/icons on top of it
  */
 :root {
-  /* Colours */
-  --color-bg: #fbf5ea;
+  /* Colours: black on white, two greys for quiet text and lines. */
+  --color-bg: #ffffff;
   --color-bg-page: var(--color-bg);
-  --color-bg-surface: #fffdf8;
-  --color-bg-sunken: #f1e8d8;
+  --color-bg-surface: #ffffff;
+  --color-bg-sunken: #f2f2f2;
 
-  --color-text-body: #2b1d14;
-  --color-text-muted: #6b5648;
+  --color-text-body: #000000;
+  --color-text-muted: #595959;
 
-  --color-accent: #a8321a;
-  --color-on-accent: #fffaf0;
+  --color-accent: #000000;
+  --color-on-accent: #ffffff;
   /* Accent used as text colour: named text-* so the contrast test checks it on every background. */
   --color-text-accent: var(--color-accent);
 
@@ -25,15 +25,15 @@
   --color-text-heart: var(--color-accent);
 
   /* Stars: named text-* so the contrast test checks them on every background. */
-  --color-text-star: #8a5300;
+  --color-text-star: var(--color-accent);
 
-  --color-focus: #1d4e89;
-  --color-border: #d9ccb6;
+  --color-focus: #000000;
+  --color-border: #767676;
   --color-theme: var(--color-accent);
 
   /* Fonts (self-hosted via @fontsource, Latin subset) */
-  --font-heading: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
@@ -56,8 +56,8 @@
   --radius-sm: 0.375rem;
   --radius-md: 0.75rem;
   --radius-pill: 999px;
-  --overlay-backdrop: rgb(43 29 20 / 0.55);
-  --shadow-nav: 0 -2px 8px rgb(43 29 20 / 0.12);
+  --overlay-backdrop: rgb(0 0 0 / 0.55);
+  --shadow-nav: 0 -2px 8px rgb(0 0 0 / 0.12);
 
   /* Motion */
   --duration-fast: 150ms;

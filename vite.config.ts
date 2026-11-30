@@ -23,8 +23,8 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         // Literal colours (no CSS variable possible); tests keep them equal to --color-bg and --color-theme.
-        background_color: '#fbf5ea',
-        theme_color: '#a8321a',
+        background_color: '#ffffff',
+        theme_color: '#000000',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

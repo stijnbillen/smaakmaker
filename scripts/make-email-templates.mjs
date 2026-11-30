@@ -16,16 +16,16 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 // (values of tokens.css: --color-text-body, --color-accent, --color-on-accent, --color-text-muted).
 const block = (texts) => `<h1 style="font-family:Georgia,'Times New Roman',serif;font-size:24px;margin:0 0 16px;">${esc(texts['email.heading'])}</h1>
     <p>${esc(texts['email.linkIntro'])}</p>
-    <p><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 24px;background:#a8321a;color:#fffaf0;border-radius:999px;text-decoration:none;font-weight:600;">${esc(texts['email.linkButton'])}</a></p>
+    <p><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 24px;background:#000000;color:#ffffff;border-radius:999px;text-decoration:none;font-weight:600;">${esc(texts['email.linkButton'])}</a></p>
     <p>${esc(texts['email.codeIntro'])}</p>
     <p style="font-size:32px;font-weight:600;letter-spacing:6px;margin:8px 0 24px;">{{ .Token }}</p>
-    <p style="color:#6b5648;font-size:14px;">${esc(texts['email.ignore'])}</p>`;
+    <p style="color:#595959;font-size:14px;">${esc(texts['email.ignore'])}</p>`;
 
 // T-027 / R-027: the template follows user_metadata.lang (set by the invitation): "fr", "nl" or "en" gives only
 // that block, anything else (existing users without a language) the three-language mail: Dutch, French, English.
 const html = `<!doctype html>
 <html lang="nl">
-  <body style="margin:0;padding:24px;background:#fbf5ea;color:#2b1d14;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.45;">
+  <body style="margin:0;padding:24px;background:#ffffff;color:#000000;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.45;">
     {{ if eq .Data.lang "fr" }}
     <div lang="fr">
     ${block(fr)}
@@ -38,11 +38,11 @@ const html = `<!doctype html>
     </div>
     {{ else }}
     ${block(nl)}
-    <hr style="border:0;border-top:1px solid #d9ccb6;margin:32px 0;">
+    <hr style="border:0;border-top:1px solid #767676;margin:32px 0;">
     <div lang="fr">
     ${block(fr)}
     </div>
-    <hr style="border:0;border-top:1px solid #d9ccb6;margin:32px 0;">
+    <hr style="border:0;border-top:1px solid #767676;margin:32px 0;">
     <div lang="en">
     ${block(en)}
     </div>

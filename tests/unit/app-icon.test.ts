@@ -167,8 +167,7 @@ describe('pixel check (R-025 crit. 5)', () => {
 
 describe('no new packages, script uses only existing ones (R-025 crit. 6)', () => {
   const EXPECTED_DEPS = [
-    '@fontsource/figtree',
-    '@fontsource/fraunces',
+    '@fontsource/plus-jakarta-sans',
     '@supabase/supabase-js',
     'heic-to',
     'react',
